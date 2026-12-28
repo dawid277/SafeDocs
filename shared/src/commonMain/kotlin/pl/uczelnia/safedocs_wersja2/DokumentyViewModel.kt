@@ -2,6 +2,11 @@ package pl.uczelnia.safedocs_wersja2
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.ktor.client.plugins.ClientRequestException
+import io.ktor.client.plugins.HttpRequestTimeoutException
+import io.ktor.client.plugins.ServerResponseException
+import io.ktor.serialization.ContentConvertException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -10,16 +15,23 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+data class StanVat(
+    val podmiot: PodmiotVat? = null,
+    val ladowanie: Boolean = false,
+    val blad: String? = null
+)
 data class StanAplikacji(
     val dokumenty: List<Dokument> = emptyList(),
     val ustawienia: AppSettings = AppSettings(),
     val wybranaZakladka: Zakladka = Zakladka.DOKUMENTY,
     val wybranyDokumentId: Int? = null,
-    val czyFormularzOtwarty: Boolean = false
+    val czyFormularzOtwarty: Boolean = false,
+    val stanVat: StanVat = StanVat()
 )
 
 class DokumentyViewModel(
     private val repozytorium: DokumentyRepozytorium = DokumentyRepozytoriumPamiec(),
+    private val vatApi: VatApi = VatApiKtor(),
     domyslnyCiemnyMotyw: Boolean = false
 ) : ViewModel() {
 
@@ -27,8 +39,9 @@ class DokumentyViewModel(
     private val wybranaZakladka = MutableStateFlow(Zakladka.DOKUMENTY)
     private val wybranyDokumentId = MutableStateFlow<Int?>(null)
     private val czyFormularzOtwarty = MutableStateFlow(false)
+    private val stanVat = MutableStateFlow(StanVat())
 
-    val stan: StateFlow<StanAplikacji> = combine(
+    private val stanLokalny = combine(
         repozytorium.dokumenty,
         ustawienia,
         wybranaZakladka,
@@ -42,6 +55,12 @@ class DokumentyViewModel(
             wybranyDokumentId = dokumentId,
             czyFormularzOtwarty = formularzOtwarty
         )
+    }
+    val stan: StateFlow<StanAplikacji> = combine(
+        stanLokalny,
+        stanVat
+    ) { bazowy, vat ->
+        bazowy.copy(stanVat = vat)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -97,4 +116,51 @@ class DokumentyViewModel(
             }
         }
     }
+    fun sprawdzNip(nip: String, data: String) {
+        viewModelScope.launch {
+            stanVat.update { it.copy(ladowanie = true, blad = null) }
+            try {
+                val podmiot = vatApi.pobierzPodmiotPoNip(nip.trim(), data)
+                if (podmiot != null) {
+                    stanVat.update {
+                        it.copy(podmiot = podmiot, ladowanie = false, blad = null)
+                    }
+                } else {
+                    stanVat.update {
+                        it.copy(
+                            podmiot = null,
+                            ladowanie = false,
+                            blad = "Nie znaleziono podmiotu dla podanego NIP."
+                        )
+                    }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                stanVat.update {
+                    it.copy(
+                        podmiot = null,
+                        ladowanie = false,
+                        blad = opisBledu(e)
+                    )
+                }
+            }
+        }
+    }
+    fun wyczyscWynikVat() {
+        stanVat.value = StanVat()
+    }
+}
+
+internal fun opisBledu(e: Exception): String = when (e) {
+    is HttpRequestTimeoutException ->
+        "Serwer nie odpowiada. Spróbuj ponownie."
+    is ClientRequestException ->
+        "Żądanie odrzucone (kod ${e.response.status.value})."
+    is ServerResponseException ->
+        "Błąd serwera (kod ${e.response.status.value})."
+    is ContentConvertException ->
+        "Odpowiedź serwera ma nieoczekiwany format."
+    else ->
+        "Brak połączenia z Internetem."
 }
