@@ -288,6 +288,11 @@ Limity czasu oczekiwania zostały ustawione na 10 sekund na nawiązanie połącz
 wystarczające w przypadku działania aplikacji przy słabszym połączeniu. Ustawienie 15 sekund jako maksymalny czas na całe żądanie zabezpiecza aplikację przed zawieszeniem się -
 aplikacja nie próbuje się komunikować z API w nieskończoność.
 
+### INTERFEJS DOSTĘPU DO API
+
+* Funkcja `pobierzPodmiotPoNip` wywołuje punkt końcowy `GET /search/nip/{nip}?date={RRRR-MM-DD}`, który pozwala na pobranie pełnych danych podmiotu na wskazany dzień (parametr `date`).
+* Funkcja `sprawdzRachunek` wywołuje punkt końcowy `GET /check/nip/{nip}/bank-account/{nrb}?date={RRRR-MM-DD}`, który pozwala na sprawdzenie, czy dany numer rachunku bankowego jest faktycznie przypisany do podmiotu.
+
 ---
 
 W projekcie wykorzystano model językowy AI - Gemini
