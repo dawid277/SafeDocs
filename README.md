@@ -5,12 +5,12 @@ This is a Kotlin Multiplatform project targeting Android, iOS.
 
 * [/shared](./shared/src) is for code that will be shared across your Compose Multiplatform applications.
   It contains several subfolders:
-  - [commonMain](./shared/src/commonMain/kotlin) is for code that’s common for all targets.
-  - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
-    For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
-    the [iosMain](./shared/src/iosMain/kotlin) folder would be the right place for such calls.
-    Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./shared/src/jvmMain/kotlin)
-    folder is the appropriate location.
+    - [commonMain](./shared/src/commonMain/kotlin) is for code that’s common for all targets.
+    - Other folders are for Kotlin code that will be compiled for only the platform indicated in the folder name.
+      For example, if you want to use Apple’s CoreCrypto for the iOS part of your Kotlin app,
+      the [iosMain](./shared/src/iosMain/kotlin) folder would be the right place for such calls.
+      Similarly, if you want to edit the Desktop (JVM) specific part, the [jvmMain](./shared/src/jvmMain/kotlin)
+      folder is the appropriate location.
 
 ### Running the apps
 
@@ -30,51 +30,53 @@ Use the run button in your IDE's editor gutter, or run tests using Gradle tasks:
 
 Learn more about [Kotlin Multiplatform](https://www.jetbrains.com/help/kotlin-multiplatform-dev/get-started.html)…
 
-SafeDocs
+# SafeDocs
+
 Aplikacja do bezpiecznego przechowywania dokumentów. Jest ona skierowana zarówno do osób, które mają całe archiwa ważnych dokumentów, jak i tych, którzy chcą po prostu zeskanować sobie paragon ze sklepu.
+
 SafeDocs składa się z pięciu intuicyjnych dla użytkownika ekranów:
-1) Lista wszystkich dokumentów - przedstawia zbiór wszystkich dokumentów, które użytkownik dodał do swojego sejfu
-2) Szczegóły dokumentu - pojawia się po kliknięciu danego dokumentu z listy, zawiera szczegóły dotyczące danego dokumentu
-3) Dodawanie nowego dokumentu - zawiera formularz dodawania nowego dokumnetu
-4) Statystyki - prezentuje wszystkie statystyki dotyczące dokumentów przechowwywanych  w aplikacji
-5) Ustawienia - zawiera kilka opcji, które użytkownik może dostosować do swoich preferencji.
+
+1. Lista wszystkich dokumentów - przedstawia zbiór wszystkich dokumentów, które użytkownik dodał do swojego sejfu
+2. Szczegóły dokumentu - pojawia się po kliknięciu danego dokumentu z listy, zawiera szczegóły dotyczące danego dokumentu
+3. Dodawanie nowego dokumentu - zawiera formularz dodawania nowego dokumnetu
+4. Statystyki - prezentuje wszystkie statystyki dotyczące dokumentów przechowwywanych  w aplikacji
+5. Ustawienia - zawiera kilka opcji, które użytkownik może dostosować do swoich preferencji.
 
 Podstawowe rodzaje danych to:
-1) Document z polami:
-  - id
-  - title
-  - fileName
-  - mimeType
-  - sizeInBytes
-  - createdAt
-  - category
-  - status
-  - isPinned
-2) DocumentCategory z polami:
-  - id
-  - name
-3) AppSettings z polami:
-  - compactView
-  - darkMode
+
+1. **Document** z polami:
+    - `id`
+    - `title`
+    - `fileName`
+    - `mimeType`
+    - `sizeInBytes`
+    - `createdAt`
+    - `category`
+    - `status`
+    - `isPinned`
+2. **DocumentCategory** z polami:
+    - `id`
+    - `name`
+3. **AppSettings** z polami:
+    - `compactView`
+    - `darkMode`
 
 Aplikacja w przyszłości będzie korzystała z API systemowego aparatu oraz API Wykazu podatników VAT.
 Aplikacji w przyszłości może korzystać z powiadomień informujących o kończącej się dacie ważności dokumentów.
 
+### DOSTĘPNOŚĆ
 
-DOSTĘPNOŚĆ
 - dodano brakujące opisy contentDescription, które zostały uzupełnione z użyciem stringResource
 - sprawdzono wielkość elementów klikalnych; ich wielkość wynosi co najmniej 48.dp x 48.dp
 - sprawdzono zachowanie aplikacji po ustawieniu największej czcionki w systemie (rozmiar tekstu w aplikacji dostosował się do ustawień telefonu)
 - zastąpiono Text("+") ikoną Icons.Default.Add z opisem contentDescription
 - zmienione zostały "sztywne" rozmiary elementów aplikacji na elastyczne, dostosowujące się do ustawień systemowych
 
+---
 
-========================================================================================================================================
-========================================================================================================================================
+## ETAP 2 - CYKL ŻYCIA APLIKACJI
 
-ETAP 2 - CYKL ŻYCIA APLIKACJI
-
-OBSERWACJA CYKLU ŻYCIA ANDROIDA
+### OBSERWACJA CYKLU ŻYCIA ANDROIDA
 
 | TEST | KOLEJNOŚĆ WPISÓW | WNIOSKI |
 | :--- | :--- | :--- |
@@ -87,8 +89,7 @@ OBSERWACJA CYKLU ŻYCIA ANDROIDA
 | Odebranie połączenia lub powiadomienia | MainActivity: onPause; MainActivity: onStop; MainActivity: onRestart; MainActivity: onStart; MainActivity: onResume | Przy odebraniu połączenia aplikacja przechodzi w 'onStop'. Po zakończeniu rozmowy wraca na pierwszy plan przy użyciu 'onRestart' |
 | Włączenie i wyłączenie trybu ciemnego w systemie przy otwartej aplikacji | Włączenie (MainActivity: onPause; MainActivity: onStop; MainActivity: onDestroy, zmiana konfiguracji: true; MainActivity: onCreate, stan zapisany: true; MainActivity: onStart; MainActivity: onResume) Wyłącenie (tak samo jak przy włączeniu) | Włączenie i wyłączenie trybu ciemnego wymaga pełnego odtworzenia aktywności z zachowanym stanem, ponieważ jest traktowane przez aplikację jako zmiana konfiguracji |
 
-
-OBSERWATOR CYKLU ŻYCIA W COMPOSE
+### OBSERWATOR CYKLU ŻYCIA W COMPOSE
 
 Funkcja ObserwatorCyklu została użyta w Ekranie Listy, Ekranie Szczegółów i Ekranie Statystyk.
 Podczas przełączania między powyższymi zakładkami, kompozycja aktualnej zakładki jest niszczona, a tworzona jest kompozycja wybranego ekranu.
@@ -97,8 +98,7 @@ Podczas obrotu ekranu cała aktywność zostaje zniszczona - wszystkie aktywne k
 Zdarzenia 'ON_START' i 'ON_STOP' są wspólne dla wszystkich ekranów, ponieważ są one częścią 'LifecycleOwner', który jest dostarczany przez 'MainActivity' - aktywność, wewnątrz której działa cała aplikacja.
 'Kompozycja dodana' nie jest wspólna dla wszystkich ekranów, ponieważ w danym momencie w kompozycji znajdują się jedynie te ekrany, które są aktualnie potrzebne / renderowane
 
-
-ANALIZA ZMIENNYCH STANU APLIKACJI
+### ANALIZA ZMIENNYCH STANU APLIKACJI
 
 Poniższa tabela przedstawia wszystkie zmienne stanu (`remember`, `rememberSaveable`) zdefiniowane w ekranach aplikacji, wraz z ich klasyfikacją oraz docelowym miejscem przechowywania. Zmienne oznaczone symbolem **BŁĄD** są obecnie niewłaściwie klasyfikowane (utrata stanu przy obrocie ekranu lub zamknięciu aplikacji).
 
@@ -128,8 +128,7 @@ Poniższa tabela przedstawia wszystkie zmienne stanu (`remember`, `rememberSavea
 | **EkranFormularza** | `podgladBitmapy` | `ImageBitmap?` | `remember(sciezkaZdjecia)` | Stan przejściowy UI (cache obrazu) | `remember` (pochodna `sciezkaZdjecia`) | Poprawnie |
 | **EkranSzczegolow** | `podgladBitmapy` | `ImageBitmap?` | `remember(dokument.imagePath)` | Stan przejściowy UI (cache obrazu) | `remember` (pochodna `dokument.imagePath`) | Poprawnie |
 
-
-ZACHOWANIE STANU FORMULARZA - DANE WPISANE PRZEZ UŻYTKOWNIKA PRZETRWAJĄ OBRÓT EKRANU
+### ZACHOWANIE STANU FORMULARZA - DANE WPISANE PRZEZ UŻYTKOWNIKA PRZETRWAJĄ OBRÓT EKRANU
 
 | Pole / element formularza | Przed poprawką (`remember`) | Po poprawce (`rememberSaveable`) |
 | :--- | :--- | :--- |
@@ -143,23 +142,20 @@ ZACHOWANIE STANU FORMULARZA - DANE WPISANE PRZEZ UŻYTKOWNIKA PRZETRWAJĄ OBRÓT
 | **Załączony plik / zdjęcie z aparatu** | Informacja o wybranym pliku oraz podgląd zdjęcia znikały. | Nazwa pliku, ścieżka zdjęcia i jego podgląd są zachowywane po obrocie ekranu. |
 | **Komunikaty o błędach walidacji** (`bladTitle`, `bladFileName`) | Czerwone podświetlenie i komunikat o błędzie znikały po obrocie. | Stan błędu walidacji oraz komunikat pod polem pozostają widoczne po obrocie. |
 
-
-ZACHOWANIE STANU LISTY I NAWIGACJI
+### ZACHOWANIE STANU LISTY I NAWIGACJI
 
 W pliku App.kt 'remember' zostało zastąpione przez 'rememberSaveable' dla `wybranaZakladka`, `wybranyDokumentId` oraz `czyFormularzOtwarty` (zapisywane są jedynie identyfikatory i typy proste, a nie całe obiekty dokumentów).
 W przypadku, gdy 'wybranyDokumentId' wskazuje na nieistniejący dokument, blok `LaunchedEffect(wybranyDokumentId)` resetuje `wybranyDokumentId = null` i w bezpieczny sposób przywraca widok listy dokumentów.
 
+### WŁASNY SAVER
 
-
-WŁASNY SAVER
 Plik 'Saver.kt' zawiera klasę 'StanFiltrow', która składa się z pól: `tekstWyszukiwania: String`, `wybranaKategoriaId: Int?`, `tylkoPrzypiete: Boolean`. Klasa ta jest obsługiwana przez dedykowany saver 'StanFiltrowSaver', który przekazuje wybrane filtry do 'EkranListy'.
 Dodatkowo utworzony został saver dla wyboru kategorii w formularzu - 'CategorySaver'.
 
 Klasa 'StanFiltrow' nie mogłaby być zapisana bez własnego saver'a, ponieważ 'rememberSaveable' obługuje jedynie proste typy danych np. Int, String itp. Jako że 'StanFiltrow' jest klasą próba zapisu przez 'rememberSaveable' zakończyłaby się błędem.
 Do jej zapisu wykorzystujemy dedykowany saver, który rozbija klasę na proste typy danych, a następnie składa ją na nowo.
 
-
-TESTY ZABICIA PROCESU
+### TESTY ZABICIA PROCESU
 
 | Ekran | Stan wprowadzony przed testem | Stan po powrocie | Uwagi |
 | :--- | :--- | :--- | :--- |
@@ -171,35 +167,30 @@ TESTY ZABICIA PROCESU
 
 W celu naprawienia tych dwóch błędów, w pliku Saver.kt dodano dwa nowe saver'y - dla ustawień oraz listy dokumentów. Dzięki nim zarówno opcja przypięcia w ekranie szczegółów oraz wybrane ustawienia zostają zachowane.
 
-
-REAKCJA NA PRZEJŚCIE DO TŁA
+### REAKCJA NA PRZEJŚCIE DO TŁA
 
 W pliku 'CyklZycia.kt' utworzono dwie funkcje:
 
-1. Licznik czasu spędzonego w aplikacji - 'rememberCzasWAplikacji'
+1. **Licznik czasu spędzonego w aplikacji - 'rememberCzasWAplikacji'**
    Jej zadaniem jest zliczanie czasu spędzonego w aplikacji, tylko wtedy, gdy aplikacja jest widoczna dla użytkownika. Jest to możliwe dzięki wykorzystaniu zdarzeń 'ON_START' i 'ON_STOP'. Zostały one wykorzystane, ponieważ dokładnie wyznaczają kiedy aplikacja jest widoczna, a kiedy nie.
 
-2. Automatyczna blokada sejfu dokumentów - 'AutomatycznaBlokadaSejfu'
+2. **Automatyczna blokada sejfu dokumentów - 'AutomatycznaBlokadaSejfu'**
    Zadaniem tej funkcji jest włączenie blokady sejfu w momencie, gdy aplikacja przestaje być widoczna dla użytkownika (ON_STOP - wyznacza kiedy aplikacja przestała być na pierwszym planie). Warunkiem koniecznym do zadziałania tej funkcji jest włączenie opcji blokady biometrycznej w ustawieniach aplikacji.
 
-
-PORÓWNANIE CYKLU ŻYCIA EKRANU NA ANDROIDZIE I IOS
+### PORÓWNANIE CYKLU ŻYCIA EKRANU NA ANDROIDZIE I IOS
 
 | SYSTEM | ZDARZENIA | ZACHOWANIE PRZY OBROCIE | ZACHOWANIE PRZY ZAMKNIĘCIU PROCESU |
 | :--- | :--- | :--- | :--- |
 | ANDROID | onCreate, onStart, onResume, onPause, onStop, onRestart, onDestroy | Stara aktywność przechodzi przez onPause, onStop, onDestroy. Natomiast nowa jest tworzona i przechodzi przez onCreate, onStart, onResume | Proces jest kończony bez wywołania onDestroy. Dane z RAMu i ViewModel zostają utracone. Stan zapisany w rememberSaveable oraz stos ekranów zostają odtworzone po powrocie do aplikacji |
 | IOS | willResignActive, didBecomeActive, didEnterBackground, willEnterForeground | Zwykle nie jest usuwany interfejs | Podobnie jak w Androidzie wszystkie dane z pamięci RAM oraz ViewModel przepadają. Po powrocie aplikacja jest uruchamiana od początku. |
 
+---
 
-========================================================================================================================================
-========================================================================================================================================
+## ETAP 3 - ARCHITEKTURA
 
-ETAP 3 - ARCHITEKTURA
+### ANALIZA STANU WYJŚCIOWEGO
 
-
-ANALIZA STANU WYJŚCIOWEGO
-
-ARCHITEKTURA DANYCH I ZDARZEŃ INTERFEJSU UŻYTKOWNIKA
+#### ARCHITEKTURA DANYCH I ZDARZEŃ INTERFEJSU UŻYTKOWNIKA
 
 Poniższa tabela przedstawia zestawienie wszystkich pięciu ekranów aplikacji **SafeDocs** wraz z wyświetlanymi przez nie danymi (stanem) oraz zdarzeniami generowanymi przez użytkownika.
 
@@ -213,17 +204,16 @@ Poniższa tabela przedstawia zestawienie wszystkich pięciu ekranów aplikacji *
 
 *Tabela 1. Zestawienie danych wyświetlanych na poszczególnych ekranach aplikacji SafeDocs oraz interakcji użytkownika.*
 
-
-PROJEKT WARSTW
+### PROJEKT WARSTW
 
 Diagram zamieszczony w folderze docs przedstawia warstwy aplikacji SafeDocs.
 Składa się on z:
+
 1. Warstwy UI (Prezentacji), która stanowi warstwę najbardziej zewnętrzną - wyświetlane są na niej dane widoczne bezpośrednio dla użytkownika
 2. Warstwy Zarządzania Stanem i logiką, która stanowi serce całej aplikacji - to tutaj dokonują się wszystkie najważniejsze operacje. Jest to możliwe dzięki funkcji App(). Jest ona wspierana przez Saver'y oraz CyklZycia.kt.
 3. Warstwy Modelu Danych, która definiuje szablony, które definiują zawartość pojedynczego dokumentu, kategorii, ustawień itd.
 
-
-ZACHOWANIE DANYCH
+### ZACHOWANIE DANYCH
 
 Przeprowadzony został test, który polegał na sprawdzeniu jak zachowają się dane aplikacji po obrocie ekranu i po zakończeniu procesu przez system.
 W tym celu utworzono nowy dokument, a następnie obrócono ekran. Po wykonaniu tej czynności nowo dodany dokument został zapisany.
@@ -240,35 +230,33 @@ Poniższa tabela przedstawia opis drogi dodania nowego dokumentu
 | 4 | DokumentyRepozytorium | tworzy nowy obiekt Dokument i zmienia wartość strumienia | zmiana danych |
 | 5 | DokumentyViewModel, EkranListy | Lista zostaje zaktualizowana o nowo dodany dokument, a ekran zawierający listę dokumentów jest rysowany od nowa | stan w górę |
 
-
-KONTROLA ZALEŻNOŚCI
+### KONTROLA ZALEŻNOŚCI
 
 Przeprowadzono test separacji warstw aplikacji. W tym celu korzystając ze skrótu Ctrl + Shift + F wyszukano "import.androidx.compose" w katalogu commonMain. Na liście wyników nie było plików ViewModel ani repozytorium.
 Dodatkowo wyszukano frazę Repozytorium w plikach ekranów. Tutaj również nie uzyskano żadnych wyników.
 Test przebiegł zatem pomyślnie. Wszystkie warstwy są od siebie odseparowane.
 
+---
 
-========================================================================================================================================
-========================================================================================================================================
+## ETAP 4 - INTEGRACJA Z API
 
-ETAP 4 - INTEGRACJA Z API
+### WYBÓR I ANALIZA API
 
-Wybór i analiza API
-
-Nazwa API: API Wykazu podatników VAT
-Adres bazowy: https://wykazpodatnikowvat.mf.gov.pl/api/
-Sposób uwierzytelnienia: Brak uwierzytelniania - API jest publiczne, darmowe i nie wymaga rejestracji ani klucza API.
-Limity zapytań:
-* metoda `search`: 100 zapytań dziennie z jednego adresu IP (maksymalnie 30 podmiotów w jednym zapytaniu),
-* metoda `check`: 5 000 podmiotów (po przekroczeniu limitów dostęp może zostać zablokowany do północy; między 22:00 a 00:00 mogą występować przerwy związane z aktualizacją danych),
-* dodatkowo dostępna jest usługa `API WL2` (`/api2/status/nip/{nip}`) z limitem 50 000 zapytań dziennie, zwracająca wyłącznie status VAT.
-Warunki licencji: Publiczna usługa administracji rządowej (Ministerstwo Finansów / KAS). Jest udostępniana bezpłatnie do celów weryfikacji kontrahentów i statusu podatnika VAT.
-Operacje zapisu (POST/PUT/DELETE): API pozwala jedynie na odczytywanie danych - `GET` (brak metod POST, PUT oraz DELETE, wynika z tego, że dane dotyczące podmiotów mogą być modyfikowane jedynie przez uprawnione organy skarbowe i rejestrowe)
-Wykorzystywane punkty końcowe:
-* `GET /search/nip/{nip}?date={RRRR-MM-DD}` — pobranie pełnych danych podmiotu (nazwa, status VAT, REGON, KRS, rachunki bankowe) na wskazany dzień (wymagany parametr `date` w formacie `RRRR-MM-DD`),
-* `GET /check/nip/{nip}/bank-account/{nrb}?date={RRRR-MM-DD}` — sprawdzenie, czy dany 26-cyfrowy numer rachunku bankowego jest przypisany do podmiotu.
+* **Nazwa API:** API Wykazu podatników VAT
+* **Adres bazowy:** https://wykazpodatnikowvat.mf.gov.pl/api/
+* **Sposób uwierzytelnienia:** Brak uwierzytelniania - API jest publiczne, darmowe i nie wymaga rejestracji ani klucza API.
+* **Limity zapytań:**
+    * metoda `search`: 100 zapytań dziennie z jednego adresu IP (maksymalnie 30 podmiotów w jednym zapytaniu),
+    * metoda `check`: 5 000 podmiotów (po przekroczeniu limitów dostęp może zostać zablokowany do północy; między 22:00 a 00:00 mogą występować przerwy związane z aktualizacją danych),
+    * dodatkowo dostępna jest usługa `API WL2` (`/api2/status/nip/{nip}`) z limitem 50 000 zapytań dziennie, zwracająca wyłącznie status VAT.
+* **Warunki licencji:** Publiczna usługa administracji rządowej (Ministerstwo Finansów / KAS). Jest udostępniana bezpłatnie do celów weryfikacji kontrahentów i statusu podatnika VAT.
+* **Operacje zapisu (POST/PUT/DELETE):** API pozwala jedynie na odczytywanie danych - `GET` (brak metod POST, PUT oraz DELETE, wynika z tego, że dane dotyczące podmiotów mogą być modyfikowane jedynie przez uprawnione organy skarbowe i rejestrowe)
+* **Wykorzystywane punkty końcowe:**
+    * `GET /search/nip/{nip}?date={RRRR-MM-DD}` — pobranie pełnych danych podmiotu (nazwa, status VAT, REGON, KRS, rachunki bankowe) na wskazany dzień (wymagany parametr `date` w formacie `RRRR-MM-DD`),
+    * `GET /check/nip/{nip}/bank-account/{nrb}?date={RRRR-MM-DD}` — sprawdzenie, czy dany 26-cyfrowy numer rachunku bankowego jest przypisany do podmiotu.
 
 Skrócony przykład odpowiedzi w formacie JSON (na przykładzie: `GET /search/nip/7740001454?date=2026-12-28`)
+
 ```json
 {
   "result": {
@@ -284,17 +272,23 @@ Skrócony przykład odpowiedzi w formacie JSON (na przykładzie: `GET /search/ni
 }
 ```
 
-Uzasadnienie wyboru:
+**Uzasadnienie wyboru:**
+
 API Wykazu podatników VAT idealnie uzupełnia moduł OCR, zaimplementowany w aplikacji. Po odczytaniu numeru NIP z faktury lub paragonu
 użytkownik może zweryfikować sprzedawcę i jego status VAT. Dzięki temu, że API jest publiczne, darmowe i niewymagające rejestracji, można
 w prosty i bezpieczny sposób testować projekt bez ryzyka wycieku danych. Dodatkowo na zewnętrzny serwer przesyłany jest wyłącznie 10-cyfrowy numer NIP i data, same
 dokumenty pozostają lokalnie zaszyfrowane na telefonie, przez co zachowane zostaje główne założenie o prywatności aplikacji.
-========================================================================================================================================
-========================================================================================================================================\
 
+### KONFIGURACJA PROJEKTU
 
+* **Uprawnienia i biblioteki:** Dodano `android.permission.INTERNET` w `AndroidManifest.xml` oraz biblioteki sieciowe - zgodnie z przykładem 5.1 z instrukcji laboratoryjnej
+* **Konfiguracja klienta HTTP:** Znajduje się w pliku `Siec.kt`. Odpowiada za nią funkcja `konfiguracjaKlienta()`.
 
+Limity czasu oczekiwania zostały ustawione na 10 sekund na nawiązanie połączenia oraz 15 sekund na całe żądanie. 10 sekund czasu na nawiązanie połączenia jest w zupełności
+wystarczające w przypadku działania aplikacji przy słabszym połączeniu. Ustawienie 15 sekund jako maksymalny czas na całe żądanie zabezpiecza aplikację przed zawieszeniem się -
+aplikacja nie próbuje się komunikować z API w nieskończoność.
 
+---
 
 W projekcie wykorzystano model językowy AI - Gemini
 Narzędzie wykorzystano do:
