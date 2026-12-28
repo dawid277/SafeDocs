@@ -1,0 +1,57 @@
+package pl.uczelnia.safedocs_wersja2
+
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+
+interface DokumentyRepozytorium {
+    val dokumenty: Flow<List<Dokument>>
+
+    suspend fun dodaj(dokument: Dokument)
+    suspend fun usun(id: Int)
+    suspend fun zmienPrzypiecie(id: Int, czyPrzypiety: Boolean)
+    suspend fun zablokujWszystkie()
+}
+
+class DokumentyRepozytoriumPamiec(
+    danePoczatkowe: List<Dokument> = przykladoweDokumenty
+) : DokumentyRepozytorium {
+
+    private val dane = MutableStateFlow(danePoczatkowe)
+    override val dokumenty: Flow<List<Dokument>> = dane.asStateFlow()
+
+    override suspend fun dodaj(dokument: Dokument) {
+        dane.update { lista ->
+            val noweId = (lista.maxOfOrNull { it.id } ?: 0) + 1
+            val dokumentZId = if (dokument.id == 0) dokument.copy(id = noweId) else dokument
+            listOf(dokumentZId) + lista
+        }
+    }
+
+    override suspend fun usun(id: Int) {
+        dane.update { lista ->
+            lista.filterNot { it.id == id }
+        }
+    }
+
+    override suspend fun zmienPrzypiecie(id: Int, czyPrzypiety: Boolean) {
+        dane.update { lista ->
+            lista.map { dok ->
+                if (dok.id == id) dok.copy(isPinned = czyPrzypiety) else dok
+            }
+        }
+    }
+
+    override suspend fun zablokujWszystkie() {
+        dane.update { lista ->
+            lista.map { dok ->
+                if (dok.status == DocumentStatus.ODBLOKOWANY) {
+                    dok.copy(status = DocumentStatus.ZABLOKOWANY)
+                } else {
+                    dok
+                }
+            }
+        }
+    }
+}

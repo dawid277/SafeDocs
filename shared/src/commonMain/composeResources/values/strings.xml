@@ -1,0 +1,76 @@
+<resources>
+    <!-- Ogólne i nawigacja -->
+    <string name="app_name">SafeDocs</string>
+    <string name="tab_dokumenty">Dokumenty</string>
+    <string name="tab_statystyki">Statystyki</string>
+    <string name="tab_ustawienia">Ustawienia</string>
+    <string name="cd_powrot">Powrót</string>
+
+    <!-- Statusy dokumentów -->
+    <string name="status_zablokowany">Zablokowany</string>
+    <string name="status_odblokowany">Odblokowany</string>
+    <string name="status_zarchiwizowany">Zarchiwizowany</string>
+
+    <!-- Ekran listy -->
+    <string name="szukaj_hint">Szukaj dokumentu…</string>
+    <string name="filtr_wszystkie">Wszystkie</string>
+    <string name="filtr_przypiete">Tylko przypięte</string>
+    <string name="kategoria_brak">Brak</string>
+    <string name="pusty_stan_tytul">Brak dokumentów</string>
+    <string name="pusty_stan_podtytul">Dodaj pierwszy dokument</string>
+    <string name="fab_dodaj">+</string>
+    <string name="cd_dodaj_dokument">Dodaj dokument</string>
+
+    <!-- Ekran szczegółów -->
+    <string name="tytul_szczegoly">Szczegóły dokumentu</string>
+    <string name="szczegoly_id">ID</string>
+    <string name="szczegoly_id_format">#%1$d</string>
+    <string name="szczegoly_nazwa_pliku">Nazwa pliku</string>
+    <string name="szczegoly_typ_mime">Typ MIME</string>
+    <string name="szczegoly_rozmiar">Rozmiar</string>
+    <string name="szczegoly_data_utworzenia">Data utworzenia</string>
+    <string name="switch_przypiety_dokument">Przypięty dokument</string>
+    <string name="btn_usun_dokument">Usuń dokument</string>
+
+    <!-- Ekran formularza -->
+    <string name="tytul_nowy_dokument">Nowy dokument</string>
+    <string name="label_tytul">Tytuł dokumentu *</string>
+    <string name="blad_tytul">Tytuł jest wymagany</string>
+    <string name="label_nazwa_pliku">Nazwa pliku *</string>
+    <string name="blad_nazwa_pliku">Nazwa pliku jest wymagana</string>
+    <string name="label_typ_mime">Typ MIME</string>
+    <string name="label_rozmiar_kb">Rozmiar (KB)</string>
+    <string name="label_data_utworzenia">Data utworzenia (RRRR-MM-DD)</string>
+    <string name="label_kategoria">Kategoria</string>
+    <string name="btn_wybierz_plik">Wybierz plik dokumentu</string>
+    <string name="btn_zalaczono_plik">Załączono: %1$s (kliknij, aby zmienić)</string>
+    <string name="switch_przypnij_dokument">Przypnij dokument</string>
+    <string name="btn_zapisz">Zapisz</string>
+
+    <!-- Ekran statystyk -->
+    <string name="tytul_statystyki">Statystyki</string>
+    <string name="stat_wszystkie">Wszystkie</string>
+    <string name="stat_przypiete">Przypięte</string>
+    <string name="stat_zablokowane">Zablokowane</string>
+    <string name="stat_laczny_rozmiar">Łączny rozmiar</string>
+    <string name="stat_rozmiar_kb">%1$d KB</string>
+    <string name="stat_zabezpieczenie_sejfu">Zabezpieczenie sejfu</string>
+    <string name="stat_procent">%1$d%</string>
+    <string name="stat_wg_kategorii">Dokumenty wg kategorii</string>
+    <string name="stat_licznik_kategorii">%1$d/%2$d</string>
+
+    <!-- Ekran ustawień -->
+    <string name="tytul_ustawienia">Ustawienia</string>
+    <string name="ustawienia_widok_kompaktowy">Widok kompaktowy</string>
+    <string name="ustawienia_ciemny_motyw">Ciemny motyw</string>
+    <string name="ustawienia_blokada_biometryczna">Blokada biometryczna</string>
+    <string name="ustawienia_jednostka_rozmiaru">Jednostka rozmiaru plików</string>
+    <string name="jednostka_b">B</string>
+    <string name="jednostka_kb">KB</string>
+    <string name="jednostka_mb">MB</string>
+    <string name="jednostka_gb">GB</string>
+
+    <!-- Zdjęcia -->
+    <string name="btn_zrob_zdjecie">Zrób zdjęcie dokumentu</string>
+    <string name="cd_podglad_zdjecia">Podgląd zdjęcia dokumentu</string>
+</resources>
