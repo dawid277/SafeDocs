@@ -54,6 +54,8 @@ fun EkranSzczegolow(
     pokazPowrot: Boolean = true,
     onUsunKlikniete: () -> Unit = {},
     onZmianaPrzypiecia: (Boolean) -> Unit = {},
+    stanVat: StanVat = StanVat(),
+    onSprawdzNip: (String, String) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
     ObserwatorCyklu(nazwa = "EkranSzczegolow")
@@ -139,6 +141,11 @@ fun EkranSzczegolow(
                 tytul = stringResource(Res.string.switch_przypiety_dokument),
                 zaznaczony = dokument.isPinned,
                 onCheckedChange = { nowyStan -> onZmianaPrzypiecia(nowyStan) }
+            )
+
+            SekcjaWeryfikacjiVat(
+                stanVat = stanVat,
+                onSprawdzNip = onSprawdzNip
             )
 
             OutlinedButton(

@@ -1,6 +1,8 @@
 package pl.uczelnia.safedocs_wersja2
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -11,18 +13,24 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -34,6 +42,11 @@ import safedocs_wersja2.shared.generated.resources.Res
 import safedocs_wersja2.shared.generated.resources.cd_powrot
 import safedocs_wersja2.shared.generated.resources.pusty_stan_podtytul
 import safedocs_wersja2.shared.generated.resources.pusty_stan_tytul
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 
 @Composable
 fun KartaDokumentu(
@@ -235,6 +248,105 @@ fun koloryKategorii(nazwaKategorii: String): Pair<Color, Color> {
     }
 }
 
+@Composable
+fun Ladowanie(modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        CircularProgressIndicator()
+    }
+}
+
+@Composable
+fun Blad(
+    komunikat: String,
+    onPonow: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxWidth().padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(komunikat, style = MaterialTheme.typography.bodyLarge)
+        Spacer(Modifier.height(16.dp))
+        Button(onClick = onPonow) { Text("Spróbuj ponownie") }
+    }
+}
+
+@Composable
+fun SekcjaWeryfikacjiVat(
+    stanVat: StanVat,
+    onSprawdzNip: (nip: String, data: String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var nip by rememberSaveable { mutableStateOf("") }
+    var data by rememberSaveable { mutableStateOf("2026-12-29") }
+
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceVariant
+        )
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = "Weryfikacja podatnika VAT",
+                style = MaterialTheme.typography.titleMedium
+            )
+            Spacer(Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = nip,
+                onValueChange = { tekst ->
+                    nip = tekst.filter { it.isDigit() }.take(10)
+                },
+                label = { Text("NIP (10 cyfr)") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(8.dp))
+
+            OutlinedTextField(
+                value = data,
+                onValueChange = { data = it },
+                label = { Text("Data (RRRR-MM-DD)") },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(Modifier.height(12.dp))
+
+            Button(
+                onClick = { onSprawdzNip(nip, data) },
+                enabled = nip.length == 10 && !stanVat.ladowanie,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Sprawdź w Białej Liście")
+            }
+
+            Spacer(Modifier.height(12.dp))
+
+            when {
+                stanVat.ladowanie -> Ladowanie()
+                stanVat.blad != null -> Blad(
+                    komunikat = stanVat.blad,
+                    onPonow = { onSprawdzNip(nip, data) }
+                )
+                stanVat.podmiot != null -> {
+                    val podmiot = stanVat.podmiot
+                    Text(
+                        text = podmiot.nazwa,
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    Text("NIP: ${podmiot.nip}")
+                    Text("Status VAT: ${podmiot.statusVat}")
+                    Text("REGON: ${podmiot.regon}")
+                    podmiot.krs?.let { Text("KRS: $it") }
+                    Text("Adres: ${podmiot.adres}")
+                }
+            }
+        }
+    }
+}
+
 @Preview
 @Composable
 fun KartaDokumentuPodglad() {
@@ -284,6 +396,61 @@ fun WidokPustegoStanuPodglad() {
         WidokPustegoStanu(
             komunikat = stringResource(Res.string.pusty_stan_tytul),
             podtytul = stringResource(Res.string.pusty_stan_podtytul)
+        )
+    }
+}
+
+@Preview
+@Composable
+fun SekcjaWeryfikacjiVatLadowaniePodglad() {
+    AppTheme {
+        SekcjaWeryfikacjiVat(
+            stanVat = StanVat(ladowanie = true),
+            onSprawdzNip = { _, _ -> }
+        )
+    }
+}
+
+@Preview
+@Composable
+fun SekcjaWeryfikacjiVatBladPodglad() {
+    AppTheme {
+        SekcjaWeryfikacjiVat(
+            stanVat = StanVat(blad = "Brak połączenia z Internetem."),
+            onSprawdzNip = { _, _ -> }
+        )
+    }
+}
+
+@Preview
+@Composable
+fun SekcjaWeryfikacjiVatWyswietlDanePodglad() {
+    AppTheme {
+        SekcjaWeryfikacjiVat(
+            stanVat = StanVat(
+                podmiot = PodmiotVat(
+                    nazwa = "ORLEN SPÓŁKA AKCYJNA",
+                    nip = "7740001454",
+                    statusVat = "Czynny",
+                    regon = "610188201",
+                    krs = "0000028860",
+                    adres = "UL. CHEMIKÓW 7, 09-411 PŁOCK",
+                    rachunkiBankowe = emptyList(),
+                    requestId = "przyklad-123"
+                )
+            ),
+            onSprawdzNip = { _, _ -> }
+        )
+    }
+}
+
+@Preview
+@Composable
+fun SekcjaWeryfikacjiVatBrakDanychPodglad() {
+    AppTheme {
+        SekcjaWeryfikacjiVat(
+            stanVat = StanVat(),
+            onSprawdzNip = { _, _ -> }
         )
     }
 }

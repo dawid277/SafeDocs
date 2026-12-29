@@ -274,7 +274,7 @@ Skrócony przykład odpowiedzi w formacie JSON (na przykładzie: `GET /search/ni
 
 **Uzasadnienie wyboru:**
 
-API Wykazu podatników VAT idealnie uzupełnia moduł OCR, zaimplementowany w aplikacji. Po odczytaniu numeru NIP z faktury lub paragonu
+API Wykazu podatników VAT idealnie uzupełnia moduł OCR, którego implementacja jest planowana w aplikacji. Po odczytaniu numeru NIP z faktury lub paragonu
 użytkownik może zweryfikować sprzedawcę i jego status VAT. Dzięki temu, że API jest publiczne, darmowe i niewymagające rejestracji, można
 w prosty i bezpieczny sposób testować projekt bez ryzyka wycieku danych. Dodatkowo na zewnętrzny serwer przesyłany jest wyłącznie 10-cyfrowy numer NIP i data, same
 dokumenty pozostają lokalnie zaszyfrowane na telefonie, przez co zachowane zostaje główne założenie o prywatności aplikacji.

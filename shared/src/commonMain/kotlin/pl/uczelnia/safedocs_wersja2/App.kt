@@ -109,6 +109,8 @@ fun App() {
                             onZapisz = { nowyDokument ->
                                 viewModel.dodajDokument(nowyDokument)
                             },
+                            stanVat = stan.stanVat,
+                            onSprawdzNip = { nip, data -> viewModel.sprawdzNip(nip, data) },
                             modifier = mod
                         )
                     }
@@ -123,6 +125,8 @@ fun App() {
                                 onZmianaPrzypiecia = { czyPrzypiety ->
                                     viewModel.zmienPrzypiecie(dok.id, czyPrzypiety)
                                 },
+                                stanVat = stan.stanVat,
+                                onSprawdzNip = { nip, data -> viewModel.sprawdzNip(nip, data) },
                                 modifier = mod
                             )
                         } else {
@@ -165,6 +169,8 @@ fun App() {
                                                         czyPrzypiety
                                                     )
                                                 },
+                                                stanVat = stan.stanVat,
+                                                onSprawdzNip = { nip, data -> viewModel.sprawdzNip(nip, data) },
                                                 modifier = Modifier.weight(1f).fillMaxHeight()
                                             )
                                         }

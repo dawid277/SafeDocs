@@ -69,6 +69,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 fun EkranFormularza(
     onPowrot: () -> Unit = {},
     onZapisz: (Dokument) -> Unit = {},
+    stanVat: StanVat = StanVat(),
+    onSprawdzNip: (String, String) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
 ) {
     var title by rememberSaveable { mutableStateOf("") }
@@ -261,6 +263,11 @@ fun EkranFormularza(
                 tytul = stringResource(Res.string.switch_przypnij_dokument),
                 zaznaczony = isPinned,
                 onCheckedChange = { isPinned = it }
+            )
+
+            SekcjaWeryfikacjiVat(
+                stanVat = stanVat,
+                onSprawdzNip = onSprawdzNip
             )
 
             Button(
