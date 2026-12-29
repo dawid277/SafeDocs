@@ -303,6 +303,11 @@ Funkcja `opisBledu(e)` w pliku `DokumentyViewModel.kt` rozróżnia 5 przypadków
 | Błędny adres punktu końcowego (`search/nip-blad/...`) | Pojawia się komponent `Blad` z komunikatem „Żądanie odrzucone (kod 404).” i przycisk „Spróbuj ponownie”.        | Zaobserwowane zachowanie zgodne z zachowaniem oczekiwanym                                       |
 | Przekroczenie limitu czasu (`requestTimeoutMillis = 1L`) | Pojawia się komponent `Blad` z komunikatem „Serwer nie odpowiada. Spróbuj ponownie.” i przycisk „Spróbuj ponownie”.                 | Zaobserwowane zachowanie zgodne z zachowaniem oczekiwanym                                       |
 
+### Zadanie 5.9. OPERACJA ZAPISU
+
+API, które zostało wykorzystane w tym projekcie, udostępnia jedynie możliwość odczytu danych (`GET`). Dlatego nie ma możliwości zaimplementowania operacji zapisu danych (`POST`, `PUT`, `DELETE`).
+Zablokowanie przycisku wywołującego zapytanie na czas trwania operacji oraz poinformowanie użytkownika o powodzeniu lub niepowodzeniu operacji zostało zaimplementowane przy weryfikacji NIP podatnika.
+
 ---
 
 W projekcie wykorzystano model językowy AI - Gemini
