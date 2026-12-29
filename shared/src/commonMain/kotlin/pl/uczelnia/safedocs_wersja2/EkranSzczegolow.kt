@@ -51,6 +51,8 @@ import safedocs_wersja2.shared.generated.resources.tytul_szczegoly
 fun EkranSzczegolow(
     dokument: Dokument = przykladoweDokumenty.first(),
     onPowrot: () -> Unit = {},
+    onNipChange: (String) -> Unit = {},
+    onDataChange: (String) -> Unit = {},
     pokazPowrot: Boolean = true,
     onUsunKlikniete: () -> Unit = {},
     onZmianaPrzypiecia: (Boolean) -> Unit = {},
@@ -145,6 +147,8 @@ fun EkranSzczegolow(
 
             SekcjaWeryfikacjiVat(
                 stanVat = stanVat,
+                onNipChange = onNipChange,
+                onDataChange = onDataChange,
                 onSprawdzNip = onSprawdzNip
             )
 

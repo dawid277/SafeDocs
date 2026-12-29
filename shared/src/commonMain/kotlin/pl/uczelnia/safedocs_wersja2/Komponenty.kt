@@ -42,11 +42,6 @@ import safedocs_wersja2.shared.generated.resources.Res
 import safedocs_wersja2.shared.generated.resources.cd_powrot
 import safedocs_wersja2.shared.generated.resources.pusty_stan_podtytul
 import safedocs_wersja2.shared.generated.resources.pusty_stan_tytul
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 
 @Composable
 fun KartaDokumentu(
@@ -275,11 +270,11 @@ fun Blad(
 @Composable
 fun SekcjaWeryfikacjiVat(
     stanVat: StanVat,
+    onNipChange: (String) -> Unit,
+    onDataChange: (String) -> Unit,
     onSprawdzNip: (nip: String, data: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var nip by rememberSaveable { mutableStateOf("") }
-    var data by rememberSaveable { mutableStateOf("2026-12-29") }
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -295,10 +290,8 @@ fun SekcjaWeryfikacjiVat(
             Spacer(Modifier.height(8.dp))
 
             OutlinedTextField(
-                value = nip,
-                onValueChange = { tekst ->
-                    nip = tekst.filter { it.isDigit() }.take(10)
-                },
+                value = stanVat.nip,
+                onValueChange = onNipChange,
                 label = { Text("NIP (10 cyfr)") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
@@ -306,8 +299,8 @@ fun SekcjaWeryfikacjiVat(
             Spacer(Modifier.height(8.dp))
 
             OutlinedTextField(
-                value = data,
-                onValueChange = { data = it },
+                value = stanVat.data,
+                onValueChange = onDataChange,
                 label = { Text("Data (RRRR-MM-DD)") },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
@@ -315,8 +308,8 @@ fun SekcjaWeryfikacjiVat(
             Spacer(Modifier.height(12.dp))
 
             Button(
-                onClick = { onSprawdzNip(nip, data) },
-                enabled = nip.length == 10 && !stanVat.ladowanie,
+                onClick = { onSprawdzNip(stanVat.nip, stanVat.data) },
+                enabled = stanVat.nip.length == 10 && !stanVat.ladowanie,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Sprawdź w Białej Liście")
@@ -328,7 +321,7 @@ fun SekcjaWeryfikacjiVat(
                 stanVat.ladowanie -> Ladowanie()
                 stanVat.blad != null -> Blad(
                     komunikat = stanVat.blad,
-                    onPonow = { onSprawdzNip(nip, data) }
+                    onPonow = { onSprawdzNip(stanVat.nip, stanVat.data) }
                 )
                 stanVat.podmiot != null -> {
                     val podmiot = stanVat.podmiot
@@ -405,6 +398,8 @@ fun WidokPustegoStanuPodglad() {
 fun SekcjaWeryfikacjiVatLadowaniePodglad() {
     AppTheme {
         SekcjaWeryfikacjiVat(
+            onNipChange = {},
+            onDataChange = {},
             stanVat = StanVat(ladowanie = true),
             onSprawdzNip = { _, _ -> }
         )
@@ -416,6 +411,8 @@ fun SekcjaWeryfikacjiVatLadowaniePodglad() {
 fun SekcjaWeryfikacjiVatBladPodglad() {
     AppTheme {
         SekcjaWeryfikacjiVat(
+            onNipChange = {},
+            onDataChange = {},
             stanVat = StanVat(blad = "Brak połączenia z Internetem."),
             onSprawdzNip = { _, _ -> }
         )
@@ -427,6 +424,8 @@ fun SekcjaWeryfikacjiVatBladPodglad() {
 fun SekcjaWeryfikacjiVatWyswietlDanePodglad() {
     AppTheme {
         SekcjaWeryfikacjiVat(
+            onNipChange = {},
+            onDataChange = {},
             stanVat = StanVat(
                 podmiot = PodmiotVat(
                     nazwa = "ORLEN SPÓŁKA AKCYJNA",
@@ -449,6 +448,8 @@ fun SekcjaWeryfikacjiVatWyswietlDanePodglad() {
 fun SekcjaWeryfikacjiVatBrakDanychPodglad() {
     AppTheme {
         SekcjaWeryfikacjiVat(
+            onNipChange = {},
+            onDataChange = {},
             stanVat = StanVat(),
             onSprawdzNip = { _, _ -> }
         )

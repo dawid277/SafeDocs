@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 data class StanVat(
+    val nip: String = "",
+    val data: String = "2026-12-29",
     val podmiot: PodmiotVat? = null,
     val ladowanie: Boolean = false,
     val blad: String? = null
@@ -115,6 +117,14 @@ class DokumentyViewModel(
                 repozytorium.zablokujWszystkie()
             }
         }
+    }
+
+    fun zmienNip(nowyNip: String) {
+        stanVat.update { it.copy(nip = nowyNip.filter { ch -> ch.isDigit() }.take(10)) }
+    }
+
+    fun zmienData(nowaData: String) {
+        stanVat.update { it.copy(data = nowaData) }
     }
     fun sprawdzNip(nip: String, data: String) {
         viewModelScope.launch {

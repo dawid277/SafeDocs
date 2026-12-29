@@ -69,6 +69,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 fun EkranFormularza(
     onPowrot: () -> Unit = {},
     onZapisz: (Dokument) -> Unit = {},
+    onNipChange: (String) -> Unit = {},
+    onDataChange: (String) -> Unit = {},
     stanVat: StanVat = StanVat(),
     onSprawdzNip: (String, String) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier
@@ -267,6 +269,8 @@ fun EkranFormularza(
 
             SekcjaWeryfikacjiVat(
                 stanVat = stanVat,
+                onNipChange = onNipChange,
+                onDataChange = onDataChange,
                 onSprawdzNip = onSprawdzNip
             )
 

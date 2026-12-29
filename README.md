@@ -308,9 +308,19 @@ Funkcja `opisBledu(e)` w pliku `DokumentyViewModel.kt` rozróżnia 5 przypadków
 API, które zostało wykorzystane w tym projekcie, udostępnia jedynie możliwość odczytu danych (`GET`). Dlatego nie ma możliwości zaimplementowania operacji zapisu danych (`POST`, `PUT`, `DELETE`).
 Zablokowanie przycisku wywołującego zapytanie na czas trwania operacji oraz poinformowanie użytkownika o powodzeniu lub niepowodzeniu operacji zostało zaimplementowane przy weryfikacji NIP podatnika.
 
+### STAN A CYKL ŻYCIA APLIKACJI
+
+| Zdarzenie | Wpisany NIP i data | Pobrany podmiot VAT i stan błędu | Ponowne pobieranie z API |
+| :--- |:-------------------|:---------------------------------| :--- |
+| Obrót ekranu | Zachowane          | Zachowane                        | Nie (dane są już w pamięci `ViewModel`) |
+| Zabicie procesu przez system | Utracone           | Utracone (reset do `StanVat()`)  | Nie (wymaga ponownego kliknięcia „Sprawdź w Białej Liście”) |
+
+**Wyjaśnienie:**
+* **Obrót ekranu** niszczy i odtwarza jedynie warstwę UI (aktywność/widoki Compose). Ponieważ `StanVat`, który przechowuje wpisany `nip`, `data`, pobrany `podmiot` oraz `blad`, jest przechowywany w ViewModelu (`DokumentyViewModel`), a `SharingStarted.WhileSubscribed(5_000)` pozwala na utrzymanie strumienia `StateFlow` przez 5 sekund podczas odtwarzania ekranu, wszystkie dane pozostają zachowane nawet w sytuacji przełączenia układu na szeroki ekran. Zapytanie nie jest ponownie wysyłane do API, ponieważ dane są już przechowywane w pamięci RAM.
+* **Zabicie procesu przez system** powoduje usunięcie zarówno danych wpisanych, jak i pobranych z API, ponieważ usuwana jest cała pamięć RAM (aplikacja musi wystartować na nowo). Aby na nowo pobrać dane z API, konieczne jest ponowne uzupełnienie pól formularza (`NIP (10 cyfr)`, `Data (RRRR-MM-DD)` - jeśli chcemy zmienić domyślną datę) i kliknięcie przycisku `Sprawdź w Białej Liście`.
 ---
 
-W projekcie wykorzystano model językowy AI - Gemini
+W projekcie wykorzystano model językowy AI - Gemini.
 Narzędzie wykorzystano do:
 1. Przygotowania kodu
 2. Wsparcia podczas przygotowywania dokumentacji projektu
