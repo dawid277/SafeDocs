@@ -318,6 +318,16 @@ Zablokowanie przycisku wywołującego zapytanie na czas trwania operacji oraz po
 **Wyjaśnienie:**
 * **Obrót ekranu** niszczy i odtwarza jedynie warstwę UI (aktywność/widoki Compose). Ponieważ `StanVat`, który przechowuje wpisany `nip`, `data`, pobrany `podmiot` oraz `blad`, jest przechowywany w ViewModelu (`DokumentyViewModel`), a `SharingStarted.WhileSubscribed(5_000)` pozwala na utrzymanie strumienia `StateFlow` przez 5 sekund podczas odtwarzania ekranu, wszystkie dane pozostają zachowane nawet w sytuacji przełączenia układu na szeroki ekran. Zapytanie nie jest ponownie wysyłane do API, ponieważ dane są już przechowywane w pamięci RAM.
 * **Zabicie procesu przez system** powoduje usunięcie zarówno danych wpisanych, jak i pobranych z API, ponieważ usuwana jest cała pamięć RAM (aplikacja musi wystartować na nowo). Aby na nowo pobrać dane z API, konieczne jest ponowne uzupełnienie pól formularza (`NIP (10 cyfr)`, `Data (RRRR-MM-DD)` - jeśli chcemy zmienić domyślną datę) i kliknięcie przycisku `Sprawdź w Białej Liście`.
+
+### BEZPIECZEŃSTWO DANYCH DOSTĘPOWYCH
+
+Wykorzystane w projekcie API (Wykaz Podatników VAT) nie korzysta z kluczy, haseł ani tokenów. Dlatego zarówno w kodzie, jak i w historii repozytorium te dane się nie znajdują.
+
+**Ryzyko umieszczenia klucza API w kodzie aplikacji mobilnej:**
+* **Dekompilacja / inżynieria wsteczna** - jeśli plik instalacyjny aplikacji trafia na urządzenie użytkownika, może zostać łatwo rozpakowany, przez co zaszyte w kodzie lub zasobach klucze, hasła lub tokeny zostaną odczytane.
+* **Wyciek przez repozytorium Git** - w przypadku przesłania klucza do publicznego repozytorium może on zostać automatycznie przechwycony przez boty. Usunięcie klucza w kolejnym commicie nie naprawi sytuacji, ponieważ jest on przechowywany w historii zmian.
+* **Nadużycia i koszty** - przejęcie klucza przez osoby trzecie pozwala im na wysyłanie do API żądań w imieniu aplikacji, co może doprowadzić do wyczerpania limitów, zablokowania dostępu lub wystąpienia dodatkowych opłat.
+* **Trudna rotacja** - przeprowadzenie wymiany klucza zaszytego na stałe w aplikacji, który został skompromitowany, wymaga wydania nowej wersji programu i zaktualizowania jej przez wszystkich użytkowników.
 ---
 
 W projekcie wykorzystano model językowy AI - Gemini.
