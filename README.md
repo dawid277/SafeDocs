@@ -293,6 +293,16 @@ aplikacja nie próbuje się komunikować z API w nieskończoność.
 * Funkcja `pobierzPodmiotPoNip` wywołuje punkt końcowy `GET /search/nip/{nip}?date={RRRR-MM-DD}`, który pozwala na pobranie pełnych danych podmiotu na wskazany dzień (parametr `date`).
 * Funkcja `sprawdzRachunek` wywołuje punkt końcowy `GET /check/nip/{nip}/bank-account/{nrb}?date={RRRR-MM-DD}`, który pozwala na sprawdzenie, czy dany numer rachunku bankowego jest faktycznie przypisany do podmiotu.
 
+### OBSŁUGA I TESTOWANIE BŁĘDÓW SIECIOWYCH
+
+Funkcja `opisBledu(e)` w pliku `DokumentyViewModel.kt` rozróżnia 5 przypadków (`HttpRequestTimeoutException`, `ClientRequestException`, `ServerResponseException`, `ContentConvertException` oraz pozostałe błędy sieciowe) i zwraca odpowiednie komunikaty w języku polskim.
+
+| Scenariusz | Oczekiwane zachowanie                                                                                           | Zaobserwowane zachowanie                                  |
+| :--- |:----------------------------------------------------------------------------------------------------------------|:----------------------------------------------------------|
+| Brak sieci (tryb samolotowy) | Pojawia się komponent `Blad` z komunikatem „Brak połączenia z Internetem.” oraz przyciskiem „Spróbuj ponownie”. | Zaobserwowane zachowanie zgodne z zachowaniem oczekiwanym |
+| Błędny adres punktu końcowego (`search/nip-blad/...`) | Pojawia się komponent `Blad` z komunikatem „Żądanie odrzucone (kod 404).” i przycisk „Spróbuj ponownie”.        | Zaobserwowane zachowanie zgodne z zachowaniem oczekiwanym                                       |
+| Przekroczenie limitu czasu (`requestTimeoutMillis = 1L`) | Pojawia się komponent `Blad` z komunikatem „Serwer nie odpowiada. Spróbuj ponownie.” i przycisk „Spróbuj ponownie”.                 | Zaobserwowane zachowanie zgodne z zachowaniem oczekiwanym                                       |
+
 ---
 
 W projekcie wykorzystano model językowy AI - Gemini
