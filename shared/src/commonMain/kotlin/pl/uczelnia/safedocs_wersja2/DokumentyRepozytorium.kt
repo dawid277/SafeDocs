@@ -5,6 +5,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.withContext
 
 interface DokumentyRepozytorium {
     val dokumenty: Flow<List<Dokument>>
@@ -18,6 +21,7 @@ interface DokumentyRepozytorium {
         kategoriaId: Int?,
         tylkoPrzypiete: Boolean
     ): Flow<List<Dokument>>
+    suspend fun aktualizuj(dokument: Dokument)
 }
 
 class DokumentyRepozytoriumPamiec(
@@ -75,6 +79,12 @@ class DokumentyRepozytoriumPamiec(
             pasujeTekst && pasujeKategoria && pasujePrzypiecie
         }
     }
+
+    override suspend fun aktualizuj(dokument: Dokument) {
+        dane.update { lista ->
+            lista.map { dok -> if (dok.id == dokument.id) dokument else dok }
+        }
+    }
 }
 
 class DokumentyRepozytoriumRoom(
@@ -87,20 +97,29 @@ class DokumentyRepozytoriumRoom(
             lista.map { it.naModel() }
         }
 
-    override suspend fun dodaj(dokument: Dokument) {
+    override suspend fun dodaj(dokument: Dokument) = withContext(Dispatchers.IO) {
         val domyslnaKat = Kategorie.firstOrNull { it.id == dokument.category }
         if (domyslnaKat != null) {
             kategoriaDao.wstaw(KategoriaEntity(id = domyslnaKat.id, nazwa = domyslnaKat.name))
         }
         dokumentDao.wstaw(dokument.naEncje())
+        Unit
     }
 
-    override suspend fun usun(id: Int) {
+    override suspend fun aktualizuj(dokument: Dokument) = withContext(Dispatchers.IO) {
+        val domyslnaKat = Kategorie.firstOrNull { it.id == dokument.category }
+        if (domyslnaKat != null) {
+            kategoriaDao.wstaw(KategoriaEntity(id = domyslnaKat.id, nazwa = domyslnaKat.name))
+        }
+        dokumentDao.aktualizuj(dokument.naEncje())
+    }
+
+    override suspend fun usun(id: Int) = withContext(Dispatchers.IO) {
         dokumentDao.usun(id)
     }
 
-    override suspend fun zmienPrzypiecie(id: Int, czyPrzypiety: Boolean) {
-        val encja = dokumentDao.pobierzPoId(id) ?: return
+    override suspend fun zmienPrzypiecie(id: Int, czyPrzypiety: Boolean) = withContext(Dispatchers.IO) {
+        val encja = dokumentDao.pobierzPoId(id) ?: return@withContext
         dokumentDao.aktualizuj(encja.copy(isPinned = czyPrzypiety))
     }
 
@@ -117,7 +136,7 @@ class DokumentyRepozytoriumRoom(
             lista.map { it.naModel() }
         }
 
-    override suspend fun zablokujWszystkie() {
+    override suspend fun zablokujWszystkie() = withContext(Dispatchers.IO) {
         dokumentDao.zmienStatusWszystkich(
             staryStatus = DocumentStatus.ODBLOKOWANY.name,
             nowyStatus = DocumentStatus.ZABLOKOWANY.name

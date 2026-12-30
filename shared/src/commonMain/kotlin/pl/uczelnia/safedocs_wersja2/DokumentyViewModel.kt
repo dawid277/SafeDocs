@@ -31,7 +31,9 @@ data class StanAplikacji(
     val wybranaZakladka: Zakladka = Zakladka.DOKUMENTY,
     val wybranyDokumentId: Int? = null,
     val czyFormularzOtwarty: Boolean = false,
-    val stanVat: StanVat = StanVat()
+    val stanVat: StanVat = StanVat(),
+    val komunikatBledu: String? = null,
+    val edytowanyDokument: Dokument? = null
 )
 
 class DokumentyViewModel(
@@ -45,6 +47,8 @@ class DokumentyViewModel(
     private val wybranyDokumentId = MutableStateFlow<Int?>(null)
     private val czyFormularzOtwarty = MutableStateFlow(false)
     private val stanVat = MutableStateFlow(StanVat())
+    private val komunikatBledu = MutableStateFlow<String?>(null)
+    private val edytowanyDokument = MutableStateFlow<Dokument?>(null)
 
     private val stanLokalny = combine(
         repozytorium.dokumenty,
@@ -63,14 +67,20 @@ class DokumentyViewModel(
     }
     val stan: StateFlow<StanAplikacji> = combine(
         stanLokalny,
-        stanVat
-    ) { bazowy, vat ->
-        bazowy.copy(stanVat = vat)
+        stanVat,
+        komunikatBledu,
+        edytowanyDokument
+    ) { bazowy, vat, blad, edytowany ->
+        bazowy.copy(stanVat = vat, komunikatBledu = blad, edytowanyDokument = edytowany)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = StanAplikacji(ustawienia = AppSettings(darkMode = domyslnyCiemnyMotyw))
     )
+
+    fun wyczyscBlad() {
+        komunikatBledu.value = null
+    }
 
     fun wybierzZakladke(zakladka: Zakladka) {
         wybranaZakladka.value = zakladka
@@ -80,8 +90,15 @@ class DokumentyViewModel(
         wybranyDokumentId.value = dokumentId
     }
 
+    fun otworzEdycje(dokument: Dokument) {
+        edytowanyDokument.value = dokument
+        czyFormularzOtwarty.value = true
+    }
     fun ustawFormularzOtwarty(otwarty: Boolean) {
         czyFormularzOtwarty.value = otwarty
+        if (!otwarty) {
+            edytowanyDokument.value = null
+        }
     }
 
     fun zmienUstawienia(noweUstawienia: AppSettings) {
@@ -90,34 +107,73 @@ class DokumentyViewModel(
 
     fun dodajDokument(nowyDokument: Dokument, poZapisie: (Int) -> Unit = {}) {
         viewModelScope.launch {
-            val nastepneId = (stan.value.dokumenty.maxOfOrNull { it.id } ?: 0) + 1
-            val dokumentZId = if (nowyDokument.id == 0) nowyDokument.copy(id = nastepneId) else nowyDokument
-            repozytorium.dodaj(dokumentZId)
-            czyFormularzOtwarty.value = false
-            wybranyDokumentId.value = dokumentZId.id
-            poZapisie(dokumentZId.id)
+            try {
+                val nastepneId = (stan.value.dokumenty.maxOfOrNull { it.id } ?: 0) + 1
+                val dokumentZId =
+                    if (nowyDokument.id == 0) nowyDokument.copy(id = nastepneId) else nowyDokument
+                repozytorium.dodaj(dokumentZId)
+                czyFormularzOtwarty.value = false
+                wybranyDokumentId.value = dokumentZId.id
+                poZapisie(dokumentZId.id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                komunikatBledu.value = "Nie udało się zapisać dokumentu w bazie danych."
+            }
+        }
+    }
+
+    fun aktualizujDokument(dokument: Dokument) {
+        viewModelScope.launch {
+            try {
+                repozytorium.aktualizuj(dokument)
+                edytowanyDokument.value = null
+                czyFormularzOtwarty.value = false
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                komunikatBledu.value = "Nie udało się zaktualizować dokumentu."
+            }
         }
     }
 
     fun usunDokument(id: Int) {
         viewModelScope.launch {
-            repozytorium.usun(id)
-            if (wybranyDokumentId.value == id) {
-                wybranyDokumentId.value = null
+            try {
+                repozytorium.usun(id)
+                if (wybranyDokumentId.value == id) {
+                    wybranyDokumentId.value = null
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                komunikatBledu.value = "Nie udało się usunąć dokumentu."
             }
         }
     }
 
     fun zmienPrzypiecie(id: Int, czyPrzypiety: Boolean) {
         viewModelScope.launch {
-            repozytorium.zmienPrzypiecie(id, czyPrzypiety)
+            try {
+                repozytorium.zmienPrzypiecie(id, czyPrzypiety)
+            } catch (e: CancellationException){
+                throw  e
+            } catch (e: Exception) {
+                komunikatBledu.value = "Nie udało się zmienić przypięcia dokumentu."
+            }
         }
     }
 
     fun zablokujSejfJesliWlaczone() {
         if (ustawienia.value.biometricLock) {
             viewModelScope.launch {
-                repozytorium.zablokujWszystkie()
+                try {
+                    repozytorium.zablokujWszystkie()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception){
+                    komunikatBledu.value = "Nie udało się zablokować dokumentów."
+                }
             }
         }
     }
@@ -163,7 +219,6 @@ class DokumentyViewModel(
     fun wyczyscWynikVat() {
         stanVat.value = StanVat()
     }
-
     private val _filtry = MutableStateFlow(StanFiltrow())
 
     fun zmienFiltry(noweFiltry: StanFiltrow) {

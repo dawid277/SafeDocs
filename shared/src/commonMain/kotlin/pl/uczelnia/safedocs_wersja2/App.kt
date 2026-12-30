@@ -39,6 +39,9 @@ import safedocs_wersja2.shared.generated.resources.Res
 import safedocs_wersja2.shared.generated.resources.tab_dokumenty
 import safedocs_wersja2.shared.generated.resources.tab_statystyki
 import safedocs_wersja2.shared.generated.resources.tab_ustawienia
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+
 
 enum class Zakladka(val tytulRes: StringResource, val ikona: ImageVector) {
     DOKUMENTY(Res.string.tab_dokumenty, Icons.Default.Description),
@@ -73,6 +76,15 @@ fun App(baza: BazaDanych) {
     }
     val dokumenty by viewModel.dokumenty.collectAsStateWithLifecycle()
 
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(stan.komunikatBledu) {
+        stan.komunikatBledu?.let { komunikat ->
+            snackbarHostState.showSnackbar(komunikat)
+            viewModel.wyczyscBlad()
+        }
+    }
+
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val czySzerokiEkran = maxWidth >= 600.dp
         val czyPokazacDolnyPasek =
@@ -88,6 +100,7 @@ fun App(baza: BazaDanych) {
 
             Scaffold(
                 modifier = Modifier.fillMaxSize(),
+                snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
                 bottomBar = {
                     if (czyPokazacDolnyPasek) {
                         NavigationBar(
@@ -118,9 +131,14 @@ fun App(baza: BazaDanych) {
                 when {
                     stan.czyFormularzOtwarty -> {
                         EkranFormularza(
+                            edytowanyDokument = stan.edytowanyDokument,
                             onPowrot = { viewModel.ustawFormularzOtwarty(false) },
-                            onZapisz = { nowyDokument ->
-                                viewModel.dodajDokument(nowyDokument)
+                            onZapisz = { dok ->
+                                if (stan.edytowanyDokument == null) {
+                                    viewModel.dodajDokument(dok)
+                                } else {
+                                    viewModel.aktualizujDokument(dok)
+                                }
                             },
                             onNipChange = { viewModel.zmienNip(it) },
                             onDataChange = { viewModel.zmienData(it) },
@@ -136,6 +154,7 @@ fun App(baza: BazaDanych) {
                             EkranSzczegolow(
                                 dokument = dok,
                                 onPowrot = { viewModel.otworzSzczegoly(null) },
+                                onEdytujKlikniete = { viewModel.otworzEdycje(dok) },
                                 onUsunKlikniete = { viewModel.usunDokument(dok.id) },
                                 onZmianaPrzypiecia = { czyPrzypiety ->
                                     viewModel.zmienPrzypiecie(dok.id, czyPrzypiety)
@@ -158,8 +177,8 @@ fun App(baza: BazaDanych) {
                             Zakladka.DOKUMENTY -> {
                                 if (czySzerokiEkran) {
                                     // Szeroki ekran (>= 600 dp): Lista i Szczegóły obok siebie
-                                    val aktywnyDok = stan.dokumenty.find { it.id == stan.wybranyDokumentId }
-                                        ?: stan.dokumenty.firstOrNull()
+                                    val aktywnyDok = dokumenty.find { it.id == stan.wybranyDokumentId }
+                                        ?: dokumenty.firstOrNull()
 
                                     Row(modifier = mod.fillMaxSize()) {
                                         EkranListy(
@@ -182,6 +201,7 @@ fun App(baza: BazaDanych) {
                                                 onUsunKlikniete = {
                                                     viewModel.usunDokument(aktywnyDok.id)
                                                 },
+                                                onEdytujKlikniete = { viewModel.otworzEdycje(aktywnyDok) },
                                                 onZmianaPrzypiecia = { czyPrzypiety ->
                                                     viewModel.zmienPrzypiecie(
                                                         aktywnyDok.id,

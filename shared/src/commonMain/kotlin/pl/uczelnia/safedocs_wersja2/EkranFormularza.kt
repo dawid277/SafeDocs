@@ -73,23 +73,41 @@ fun EkranFormularza(
     onDataChange: (String) -> Unit = {},
     stanVat: StanVat = StanVat(),
     onSprawdzNip: (String, String) -> Unit = { _, _ -> },
+    edytowanyDokument: Dokument? = null,
     modifier: Modifier = Modifier
 ) {
-    var title by rememberSaveable { mutableStateOf("") }
-    var fileName by rememberSaveable { mutableStateOf("") }
-    var mimeType by rememberSaveable { mutableStateOf("application/pdf") }
-    var sizeInKb by rememberSaveable { mutableStateOf("") }
-    var createdAt by rememberSaveable { mutableStateOf("2026-11-13") }
-    var wybranaKategoria by rememberSaveable(stateSaver = DokumentCategorySaver) {
-        mutableStateOf(Kategorie.first())
+    val klucz = edytowanyDokument?.id
+    var title by rememberSaveable(klucz) {
+        mutableStateOf(edytowanyDokument?.title.orEmpty())
+    }
+    var fileName by rememberSaveable(klucz) {
+        mutableStateOf(edytowanyDokument?.fileName.orEmpty())
+    }
+    var mimeType by rememberSaveable(klucz) {
+        mutableStateOf(edytowanyDokument?.mimeType ?: "application/pdf")
+    }
+    var sizeInKb by rememberSaveable(klucz) {
+        mutableStateOf(edytowanyDokument?.let { (it.sizeInBytes / 1024L).toString() }.orEmpty())
+    }
+    var createdAt by rememberSaveable(klucz) {
+        mutableStateOf(edytowanyDokument?.createdAt?.toString()?.substringBefore('T') ?: "2026-11-13")
+    }
+    var wybranaKategoria by rememberSaveable(klucz, stateSaver = DokumentCategorySaver) {
+        mutableStateOf(Kategorie.firstOrNull { it.id == edytowanyDokument?.category } ?: Kategorie.first())
     }
     var listaRozwinieta by remember { mutableStateOf(false) }
-    var wybranyStatus by rememberSaveable { mutableStateOf(DocumentStatus.ODBLOKOWANY) }
-    var isPinned by rememberSaveable { mutableStateOf(false) }
-    var bladTitle by rememberSaveable { mutableStateOf(false) }
-    var bladFileName by rememberSaveable { mutableStateOf(false) }
-    var wybranyPlik by rememberSaveable { mutableStateOf<String?>(null) }
-    var sciezkaZdjecia by rememberSaveable { mutableStateOf<String?>(null) }
+    var wybranyStatus by rememberSaveable(klucz) {
+        mutableStateOf(edytowanyDokument?.status ?: DocumentStatus.ODBLOKOWANY)
+    }
+    var isPinned by rememberSaveable(klucz) {
+        mutableStateOf(edytowanyDokument?.isPinned ?: false)
+    }
+    var bladTitle by rememberSaveable(klucz) { mutableStateOf(false) }
+    var bladFileName by rememberSaveable(klucz) { mutableStateOf(false) }
+    var wybranyPlik by rememberSaveable(klucz) { mutableStateOf<String?>(null) }
+    var sciezkaZdjecia by rememberSaveable(klucz) {
+        mutableStateOf(edytowanyDokument?.imagePath)
+    }
     val uruchomAparat = rememberLauncherAparatu { wynik ->
         wybranyPlik = wynik.nazwaPliku
         sciezkaZdjecia = wynik.sciezkaPliku
@@ -103,7 +121,11 @@ fun EkranFormularza(
         modifier = modifier,
         topBar = {
             NaglowekEkranu(
-                tytul = stringResource(Res.string.tytul_nowy_dokument),
+                tytul = if (edytowanyDokument != null) {
+                    "Edytuj dokument"
+                } else {
+                    stringResource(Res.string.tytul_nowy_dokument)
+                },
                 onPowrot = onPowrot
             )
         }
@@ -283,10 +305,20 @@ fun EkranFormularza(
                         val rozmiarBajty = (sizeInKb.toLongOrNull() ?: 0L) * 1024L
                         val parsowanaData = runCatching {
                             LocalDateTime.parse("${createdAt.trim()}T12:00:00")
-                        }.getOrDefault(LocalDateTime(2026, 11, 13, 12, 0))
+                        }.getOrDefault(edytowanyDokument?.createdAt ?: LocalDateTime(2026, 11, 13, 12, 0))
 
-                        val nowyDokument = Dokument(
-                            id = (100..9999).random(),
+                        val dokumentDoZapisu = edytowanyDokument?.copy(
+                            title = title.trim(),
+                            fileName = fileName.trim(),
+                            mimeType = mimeType.trim().ifBlank { "application/octet-stream" },
+                            sizeInBytes = rozmiarBajty,
+                            createdAt = parsowanaData,
+                            category = wybranaKategoria.id,
+                            status = wybranyStatus,
+                            isPinned = isPinned,
+                            imagePath = sciezkaZdjecia
+                        ) ?: Dokument(
+                            id = 0,
                             title = title.trim(),
                             fileName = fileName.trim(),
                             mimeType = mimeType.trim().ifBlank { "application/octet-stream" },
@@ -297,7 +329,7 @@ fun EkranFormularza(
                             isPinned = isPinned,
                             imagePath = sciezkaZdjecia
                         )
-                        onZapisz(nowyDokument)
+                        onZapisz(dokumentDoZapisu)
                     }
                 },
                 enabled = title.isNotBlank() && fileName.isNotBlank(),
