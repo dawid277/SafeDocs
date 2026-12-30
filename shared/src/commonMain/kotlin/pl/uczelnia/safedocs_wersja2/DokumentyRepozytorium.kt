@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.map
 
 interface DokumentyRepozytorium {
     val dokumenty: Flow<List<Dokument>>
@@ -12,6 +13,11 @@ interface DokumentyRepozytorium {
     suspend fun usun(id: Int)
     suspend fun zmienPrzypiecie(id: Int, czyPrzypiety: Boolean)
     suspend fun zablokujWszystkie()
+    fun wyszukaj(
+        fraza: String,
+        kategoriaId: Int?,
+        tylkoPrzypiete: Boolean
+    ): Flow<List<Dokument>>
 }
 
 class DokumentyRepozytoriumPamiec(
@@ -52,6 +58,21 @@ class DokumentyRepozytoriumPamiec(
                     dok
                 }
             }
+        }
+    }
+
+    override fun wyszukaj(
+        fraza: String,
+        kategoriaId: Int?,
+        tylkoPrzypiete: Boolean
+    ): Flow<List<Dokument>> = dokumenty.map { lista ->
+        lista.filter { dok ->
+            val pasujeTekst = fraza.isBlank() ||
+                    dok.title.contains(fraza, ignoreCase = true) ||
+                    dok.fileName.contains(fraza, ignoreCase = true)
+            val pasujeKategoria = kategoriaId == null || dok.category == kategoriaId
+            val pasujePrzypiecie = !tylkoPrzypiete || dok.isPinned
+            pasujeTekst && pasujeKategoria && pasujePrzypiecie
         }
     }
 }

@@ -370,9 +370,13 @@ erDiagram
 #### OPIS
 
 Tabela `KATEGORIE` zawiera atrybuty `id` (klucz główny) oraz `nazwa`, która zawiera nazwy poszczególnych kategorii dokumentów, np. finanse, tożsamość lub zdrowie.
+
 Tabela `DOKUMENTY` zawiera informacje definiujące dany dokument (`title`, `fileName`, `mimeType`, `sizeInBytes`, `createdAt`, `categoryId` (klucz obcy z tabeli `KATEGORIE`), `status`, `isPinned`, `imagePath`). Kluczem głównym tej tabeli jest atrybut `id`.
+
 W tabeli `PODMIOTY_VAT` zestawione zostały dane dotyczące danego podmiotu, które zostały zwrócone przez API Wykazu Podatników VAT (`nip`, `nazwa`, `statusVat`, `regon`, `krs`, `adres`, `requestId`, `dataSprawdzenia`). Kluczem głównym jest atrybut `nip`, ponieważ dla każdego podmiotu jest przypisany tylko i wyłącznie jeden numer NIP - jest to klucz naturalny.
+
 Tabela `KATEGORIE` jest połączona z tabelą `DOKUMENTY` relacją jeden do wielu przy użyciu klucza obcego `categoryId` (wskazującego na `KATEGORIE.id`) znajdującego się w tabeli `DOKUMENTY` (jedna kategoria może być przypisana do wielu dokumentów, ale jeden dokument może mieć tylko jedną kategorię).
+
 Typy danych zostały nadane poszczególnym atrybutom w sposób naturalny - dla tekstu `string` dla liczb `int`. Jednak warto omówić kilka przypadków/wyjątków. Dla `nip` przypisany został typ `string`, ponieważ umożliwi to uniknięcie problemów z zerami wiodącymi w numerach NIP. Atrybut `isPinned` ma typ `int`, ze względu na to, że SQLite nie ma natywnego typu BOOLEAN - Room mapuje go na zera i jedynki. Z kolei `sizeInBytes` ma typ `long`, po to aby możliwe było obsłużenie dużych plików, a dla `createdAt` przypisano typ `string` w celu umożliwienia łatwego sortowania chronologicznego dat utworzenia dokumentów.
 
 ### ENCJE I DAO

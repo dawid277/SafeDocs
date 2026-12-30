@@ -28,7 +28,7 @@ data class KategoriaEntity(
             entity = KategoriaEntity::class,
             parentColumns = ["id"],
             childColumns = ["categoryId"],
-            onDelete = ForeignKey.RESTRICT // blokuje usunięcie kategorii, jeśli ma dokumenty
+            onDelete = ForeignKey.RESTRICT
         )
     ],
     indices = [Index(value = ["categoryId"])]
@@ -39,10 +39,10 @@ data class DokumentEntity(
     val fileName: String,
     val mimeType: String,
     val sizeInBytes: Long,
-    val createdAt: String, // format ISO-8601
+    val createdAt: String,
     val categoryId: Int,
     val status: String,
-    val isPinned: Boolean, // Room mapuje Boolean na INTEGER (0/1)
+    val isPinned: Boolean,
     val imagePath: String? = null
 )
 
@@ -94,6 +94,19 @@ interface DokumentDao {
 
     @Query("DELETE FROM dokumenty")
     suspend fun usunWszystkie()
+
+    @Query("""
+    SELECT * FROM dokumenty
+    WHERE (:kategoriaId IS NULL OR categoryId = :kategoriaId)
+      AND (:tylkoPrzypiete = 0 OR isPinned = 1)
+      AND (title LIKE '%' || :fraza || '%' OR fileName LIKE '%' || :fraza || '%')
+    ORDER BY isPinned DESC, createdAt DESC
+""")
+    fun wyszukaj(
+        fraza: String,
+        kategoriaId: Int?,
+        tylkoPrzypiete: Boolean
+    ): Flow<List<DokumentEntity>>
 }
 
 @Dao

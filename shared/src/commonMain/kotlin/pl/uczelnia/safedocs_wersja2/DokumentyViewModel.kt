@@ -7,10 +7,13 @@ import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.ServerResponseException
 import io.ktor.serialization.ContentConvertException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -160,6 +163,27 @@ class DokumentyViewModel(
     fun wyczyscWynikVat() {
         stanVat.value = StanVat()
     }
+
+    private val _filtry = MutableStateFlow(StanFiltrow())
+
+    fun zmienFiltry(noweFiltry: StanFiltrow) {
+        _filtry.value = noweFiltry
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val dokumenty: StateFlow<List<Dokument>> = _filtry
+        .flatMapLatest { f ->
+            repozytorium.wyszukaj(
+                fraza = f.tekstWyszukiwania.trim(),
+                kategoriaId = f.wybranaKategoriaId,
+                tylkoPrzypiete = f.tylkoPrzypiete
+            )
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = emptyList()
+        )
 }
 
 internal fun opisBledu(e: Exception): String = when (e) {

@@ -56,28 +56,14 @@ import safedocs_wersja2.shared.generated.resources.cd_dodaj_dokument
 @Composable
 fun EkranListy(
     dokumenty: List<Dokument> = przykladoweDokumenty,
+    filtry: StanFiltrow = StanFiltrow(),
+    onZmienFiltry: (StanFiltrow) -> Unit = {},
     widokKompaktowy: Boolean = false,
     onDokumentKlikniety: (Dokument) -> Unit = {},
     onDodajKlikniete: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     ObserwatorCyklu(nazwa = "EkranListy")
-    var filtry by rememberSaveable(stateSaver = StanFiltrowSaver) {
-        mutableStateOf(StanFiltrow())
-    }
-
-    val przefiltrowaneDokumenty = dokumenty.filter { dok ->
-        val pasujeTekst = filtry.tekstWyszukiwania.isBlank() ||
-                dok.title.contains(filtry.tekstWyszukiwania, ignoreCase = true) ||
-                dok.fileName.contains(filtry.tekstWyszukiwania, ignoreCase = true)
-
-        val pasujeKategoria = filtry.wybranaKategoriaId == null ||
-                dok.category == filtry.wybranaKategoriaId
-
-        val pasujePrzypiecie = !filtry.tylkoPrzypiete || dok.isPinned
-
-        pasujeTekst && pasujeKategoria && pasujePrzypiecie
-    }
 
     Scaffold(
         modifier = modifier,
@@ -120,7 +106,7 @@ fun EkranListy(
                     Spacer(Modifier.width(8.dp))
                     BasicTextField(
                         value = filtry.tekstWyszukiwania,
-                        onValueChange = { filtry = filtry.copy(tekstWyszukiwania = it) },
+                        onValueChange = { onZmienFiltry(filtry.copy(tekstWyszukiwania = it)) },
                         singleLine = true,
                         textStyle = MaterialTheme.typography.bodyMedium.copy(
                             color = MaterialTheme.colorScheme.onSurface
@@ -152,7 +138,7 @@ fun EkranListy(
                 item {
                     FilterChip(
                         selected = filtry.wybranaKategoriaId == null,
-                        onClick = { filtry = filtry.copy(wybranaKategoriaId = null) },
+                        onClick = { onZmienFiltry(filtry.copy(wybranaKategoriaId = null)) },
                         label = { Text(stringResource(Res.string.filtr_wszystkie)) },
                         modifier = Modifier.defaultMinSize(minHeight = 32.dp)
                     )
@@ -162,7 +148,11 @@ fun EkranListy(
                     FilterChip(
                         selected = filtry.wybranaKategoriaId == kat.id,
                         onClick = {
-                            filtry = filtry.copy(wybranaKategoriaId = if (filtry.wybranaKategoriaId == kat.id) null else kat.id)
+                            onZmienFiltry(
+                                filtry.copy(
+                                    wybranaKategoriaId = if (filtry.wybranaKategoriaId == kat.id) null else kat.id
+                                )
+                            )
                         },
                         label = { Text(kat.name) },
                         modifier = Modifier.defaultMinSize(minHeight = 32.dp)
@@ -172,7 +162,7 @@ fun EkranListy(
                 item {
                     FilterChip(
                         selected = filtry.tylkoPrzypiete,
-                        onClick = { filtry = filtry.copy(tylkoPrzypiete = !filtry.tylkoPrzypiete) },
+                        onClick = { onZmienFiltry(filtry.copy(tylkoPrzypiete = !filtry.tylkoPrzypiete)) },
                         label = { Text(stringResource(Res.string.filtr_przypiete)) },
                         modifier = Modifier.defaultMinSize(minHeight = 32.dp)
                     )
@@ -181,7 +171,7 @@ fun EkranListy(
 
             Spacer(Modifier.height(8.dp))
 
-            if (przefiltrowaneDokumenty.isEmpty()) {
+            if (dokumenty.isEmpty()) {
                 WidokPustegoStanu(
                     komunikat = stringResource(Res.string.pusty_stan_tytul),
                     podtytul = stringResource(Res.string.pusty_stan_podtytul)
@@ -193,7 +183,7 @@ fun EkranListy(
                     modifier = Modifier.fillMaxWidth(),
                     contentPadding = PaddingValues(bottom = 80.dp)
                 ) {
-                    items(przefiltrowaneDokumenty, key = { it.id }) { dok ->
+                    items(dokumenty, key = { it.id }) { dok ->
                         val nazwaKat = Kategorie.firstOrNull { it.id == dok.category }?.name ?: brakKategorii
                         KartaDokumentu(
                             dokument = dok,

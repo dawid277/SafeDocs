@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -59,6 +60,14 @@ fun App() {
 
     val stan by viewModel.stan.collectAsStateWithLifecycle()
     val sekundyWAplikacji = rememberCzasWAplikacji()
+    var filtry by rememberSaveable(stateSaver = StanFiltrowSaver) {
+        mutableStateOf(StanFiltrow())
+    }
+
+    LaunchedEffect(filtry) {
+        viewModel.zmienFiltry(filtry)
+    }
+    val dokumenty by viewModel.dokumenty.collectAsStateWithLifecycle()
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val czySzerokiEkran = maxWidth >= 600.dp
@@ -150,7 +159,9 @@ fun App() {
 
                                     Row(modifier = mod.fillMaxSize()) {
                                         EkranListy(
-                                            dokumenty = stan.dokumenty,
+                                            dokumenty = dokumenty,
+                                            filtry = filtry,
+                                            onZmienFiltry = { filtry = it },
                                             widokKompaktowy = stan.ustawienia.compactView,
                                             onDokumentKlikniety = { dok ->
                                                 viewModel.otworzSzczegoly(dok.id)
@@ -182,9 +193,10 @@ fun App() {
                                         }
                                     }
                                 } else {
-
                                     EkranListy(
-                                        dokumenty = stan.dokumenty,
+                                        dokumenty = dokumenty,
+                                        filtry = filtry,
+                                        onZmienFiltry = { filtry = it },
                                         widokKompaktowy = stan.ustawienia.compactView,
                                         onDokumentKlikniety = { dok -> viewModel.otworzSzczegoly(dok.id) },
                                         onDodajKlikniete = { viewModel.ustawFormularzOtwarty(true) },
