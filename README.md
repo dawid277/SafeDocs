@@ -375,6 +375,12 @@ W tabeli `PODMIOTY_VAT` zestawione zostały dane dotyczące danego podmiotu, kt�
 Tabela `KATEGORIE` jest połączona z tabelą `DOKUMENTY` relacją jeden do wielu przy użyciu klucza obcego `categoryId` (wskazującego na `KATEGORIE.id`) znajdującego się w tabeli `DOKUMENTY` (jedna kategoria może być przypisana do wielu dokumentów, ale jeden dokument może mieć tylko jedną kategorię).
 Typy danych zostały nadane poszczególnym atrybutom w sposób naturalny - dla tekstu `string` dla liczb `int`. Jednak warto omówić kilka przypadków/wyjątków. Dla `nip` przypisany został typ `string`, ponieważ umożliwi to uniknięcie problemów z zerami wiodącymi w numerach NIP. Atrybut `isPinned` ma typ `int`, ze względu na to, że SQLite nie ma natywnego typu BOOLEAN - Room mapuje go na zera i jedynki. Z kolei `sizeInBytes` ma typ `long`, po to aby możliwe było obsłużenie dużych plików, a dla `createdAt` przypisano typ `string` w celu umożliwienia łatwego sortowania chronologicznego dat utworzenia dokumentów.
 
+### ENCJE I DAO
+
+W pliku `Baza.kt` utworzone zostały encje `KategoriaEntity`, `DokumentEntity` oraz `PodmiotVatEntity` (odpowiadające tabelom `kategorie`, `dokumenty` oraz `podmioty_vat`). Dla każdej tabeli utworzono interfejsy DAO (`KategoriaDao`, `DokumentDao`, `PodmiotVatDao`).
+
+Zgodnie z wcześniejszym założeniem tabela `kategorie` jest połączona z tabelą `dokumenty` relacją jeden do wielu przy użyciu klucza obcego `categoryId` wskazującego na `kategorie.id`. W przypadku próby usunięcia elementu nadrzędnego (kategorii z tabeli `kategorie`) zastosowano `ForeignKey.RESTRICT`. Jeśli do danej kategorii jest przypisany choćby jeden dokument, to nie ma możliwości jej usunięcia. Takie ustawienie chroni użytkownika — przypadkowe usunięcie kategorii nie doprowadzi do usunięcia wszystkich dokumentów, które są do niej przypisane. W sytuacji, gdy użytkownik chce usunąć daną kategorię, musi najpierw przenieść lub usunąć wszystkie dokumenty do niej należące.
+
 ---
 
 W projekcie wykorzystano model językowy AI - Gemini.
