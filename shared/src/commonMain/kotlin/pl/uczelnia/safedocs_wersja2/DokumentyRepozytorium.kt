@@ -76,3 +76,51 @@ class DokumentyRepozytoriumPamiec(
         }
     }
 }
+
+class DokumentyRepozytoriumRoom(
+    private val kategoriaDao: KategoriaDao,
+    private val dokumentDao: DokumentDao
+) : DokumentyRepozytorium {
+
+    override val dokumenty: Flow<List<Dokument>> =
+        dokumentDao.obserwujWszystkie().map { lista ->
+            lista.map { it.naModel() }
+        }
+
+    override suspend fun dodaj(dokument: Dokument) {
+        val domyslnaKat = Kategorie.firstOrNull { it.id == dokument.category }
+        if (domyslnaKat != null) {
+            kategoriaDao.wstaw(KategoriaEntity(id = domyslnaKat.id, nazwa = domyslnaKat.name))
+        }
+        dokumentDao.wstaw(dokument.naEncje())
+    }
+
+    override suspend fun usun(id: Int) {
+        dokumentDao.usun(id)
+    }
+
+    override suspend fun zmienPrzypiecie(id: Int, czyPrzypiety: Boolean) {
+        val encja = dokumentDao.pobierzPoId(id) ?: return
+        dokumentDao.aktualizuj(encja.copy(isPinned = czyPrzypiety))
+    }
+
+    override fun wyszukaj(
+        fraza: String,
+        kategoriaId: Int?,
+        tylkoPrzypiete: Boolean
+    ): Flow<List<Dokument>> =
+        dokumentDao.wyszukaj(
+            fraza = fraza,
+            kategoriaId = kategoriaId,
+            tylkoPrzypiete = tylkoPrzypiete
+        ).map { lista ->
+            lista.map { it.naModel() }
+        }
+
+    override suspend fun zablokujWszystkie() {
+        dokumentDao.zmienStatusWszystkich(
+            staryStatus = DocumentStatus.ODBLOKOWANY.name,
+            nowyStatus = DocumentStatus.ZABLOKOWANY.name
+        )
+    }
+}

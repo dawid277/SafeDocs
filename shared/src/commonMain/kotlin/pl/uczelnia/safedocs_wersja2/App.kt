@@ -47,10 +47,14 @@ enum class Zakladka(val tytulRes: StringResource, val ikona: ImageVector) {
 }
 
 @Composable
-@Preview
-fun App() {
+fun App(baza: BazaDanych) {
     val czySystemowyCiemny = isSystemInDarkTheme()
-    val repozytorium = remember { DokumentyRepozytoriumPamiec() }
+    val repozytorium = remember(baza) {
+        DokumentyRepozytoriumRoom(
+            kategoriaDao = baza.kategoriaDao(),
+            dokumentDao = baza.dokumentDao()
+        )
+    }
     val viewModel: DokumentyViewModel = viewModel {
         DokumentyViewModel(
             repozytorium = repozytorium,

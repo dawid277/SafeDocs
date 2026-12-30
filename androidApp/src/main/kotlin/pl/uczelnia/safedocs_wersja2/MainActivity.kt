@@ -18,8 +18,9 @@ class MainActivity : ComponentActivity() {
             "MainActivity: onCreate, stan zapisany: " + (savedInstanceState != null)
         )
 
+        val zaleznosci = zaleznosciAndroid(applicationContext)
         setContent {
-            App()
+            App(baza = zaleznosci.baza)
         }
     }
     override fun onStart() {
@@ -50,10 +51,4 @@ class MainActivity : ComponentActivity() {
         )
         super.onDestroy()
     }
-}
-
-@Preview
-@Composable
-fun AppAndroidPreview() {
-    App()
 }

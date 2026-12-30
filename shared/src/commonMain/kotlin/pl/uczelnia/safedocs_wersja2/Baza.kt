@@ -15,6 +15,7 @@ import androidx.room3.RoomDatabaseConstructor
 import androidx.room3.Update
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDateTime
 
 @Entity(tableName = "kategorie")
 data class KategoriaEntity(
@@ -107,6 +108,10 @@ interface DokumentDao {
         kategoriaId: Int?,
         tylkoPrzypiete: Boolean
     ): Flow<List<DokumentEntity>>
+
+    @Query("UPDATE dokumenty SET status = :nowyStatus WHERE status = :staryStatus")
+    suspend fun zmienStatusWszystkich(staryStatus: String, nowyStatus: String)
+
 }
 
 @Dao
@@ -146,3 +151,30 @@ expect object BazaDanychConstructor : RoomDatabaseConstructor<BazaDanych> {
 
 fun tworzBaze(builder: RoomDatabase.Builder<BazaDanych>): BazaDanych =
     builder.setDriver(BundledSQLiteDriver()).build()
+
+fun DokumentEntity.naModel(): Dokument = Dokument(
+    id = id,
+    title = title,
+    fileName = fileName,
+    mimeType = mimeType,
+    sizeInBytes = sizeInBytes,
+    createdAt = LocalDateTime.parse(createdAt),
+    category = categoryId,
+    status = runCatching { DocumentStatus.valueOf(status) }
+        .getOrDefault(DocumentStatus.ODBLOKOWANY),
+    isPinned = isPinned,
+    imagePath = imagePath
+)
+
+fun Dokument.naEncje(): DokumentEntity = DokumentEntity(
+    id = id,
+    title = title,
+    fileName = fileName,
+    mimeType = mimeType,
+    sizeInBytes = sizeInBytes,
+    createdAt = createdAt.toString(),
+    categoryId = category,
+    status = status.name,
+    isPinned = isPinned,
+    imagePath = imagePath
+)

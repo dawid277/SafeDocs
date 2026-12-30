@@ -18,5 +18,5 @@ fun zaleznosciAndroid(context: Context): Zaleznosci {
 private fun budowniczyBazy(app: Context): RoomDatabase.Builder<BazaDanych> =
     Room.databaseBuilder<BazaDanych>(
         context = app,
-        name = app.getDatabasePath("zadania.db").absolutePath
+        name = app.getDatabasePath("safedocs.db").absolutePath
     )

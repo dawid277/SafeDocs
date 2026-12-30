@@ -19,7 +19,7 @@ private fun katalogDokumentow(): String {
 val zaleznosciIos: Zaleznosci by lazy {
     val baza = tworzBaze(
         Room.databaseBuilder<BazaDanych>(
-            name = katalogDokumentow() + "/zadania.db"
+            name = katalogDokumentow() + "/safedocs.db"
         )
     )
     val ustawienia = tworzUstawienia {
