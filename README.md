@@ -102,31 +102,31 @@ Zdarzenia 'ON_START' i 'ON_STOP' są wspólne dla wszystkich ekranów, ponieważ
 
 Poniższa tabela przedstawia wszystkie zmienne stanu (`remember`, `rememberSaveable`) zdefiniowane w ekranach aplikacji, wraz z ich klasyfikacją oraz docelowym miejscem przechowywania. Zmienne oznaczone symbolem **BŁĄD** są obecnie niewłaściwie klasyfikowane (utrata stanu przy obrocie ekranu lub zamknięciu aplikacji).
 
-| Ekran | Zmienna | Typ | Obecny mechanizm | Rodzaj stanu | Docelowe miejsce przechowywania | Status klasyfikacji |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **App** | `dokumenty` | `List<Dokument>` | `remember` | Dane trwałe (dane użytkownika) | Baza danych (Room / SQLDelight) + `ViewModel` | **⚠️ BŁĄD** – dane użytkownika w `remember` (znikają po obrocie ekranu i zamknięciu aplikacji) |
-| **App** | `wybranaZakladka` | `Zakladka` | `remember` | Stan interfejsu (nawigacja) | `rememberSaveable` lub `ViewModel` | **BŁĄD** – resetuje zakładkę do domyślnej po obrocie ekranu |
-| **App** | `wybranyDokumentId` | `Int?` | `remember` | Stan interfejsu (nawigacja) | `rememberSaveable` lub `ViewModel` | **BŁĄD** – zamyka podgląd szczegółów po obrocie ekranu |
-| **App** | `czyFormularzOtwarty` | `Boolean` | `remember` | Stan interfejsu (nawigacja) | `rememberSaveable` lub `ViewModel` | **BŁĄD** – zamyka otwarty formularz przy obrocie ekranu |
-| **App** | `ustawienia` | `AppSettings` | `remember(czySystemowyCiemny)` | Dane trwałe (preferencje użytkownika) | `DataStore` / `SharedPreferences` + `ViewModel` | **BŁĄD** – ustawienia użytkownika nie są zapisywane na stałe i resetują się przy obrocie |
-| **EkranListy** | `tekstWyszukiwania` | `String` | `rememberSaveable` | Stan interfejsu | `rememberSaveable` (lub `ViewModel`) | Poprawnie |
-| **EkranListy** | `wybranaKategoriaId` | `Int?` | `rememberSaveable` | Stan interfejsu | `rememberSaveable` (lub `ViewModel`) | Poprawnie |
-| **EkranListy** | `tylkoPrzypiete` | `Boolean` | `rememberSaveable` | Stan interfejsu | `rememberSaveable` (lub `ViewModel`) | Poprawnie |
-| **EkranFormularza** | `title` | `String` | `remember` | Dane użytkownika (robocze) | `ViewModel` lub `rememberSaveable` | **BŁĄD** – wpisany tytuł znika po obrocie ekranu |
-| **EkranFormularza** | `fileName` | `String` | `remember` | Dane użytkownika (robocze) | `ViewModel` lub `rememberSaveable` | **BŁĄD** – wpisana nazwa pliku znika po obrocie ekranu |
-| **EkranFormularza** | `mimeType` | `String` | `remember` | Dane użytkownika (robocze) | `ViewModel` lub `rememberSaveable` | **BŁĄD** – typ MIME resetuje się po obrocie ekranu |
-| **EkranFormularza** | `sizeInKb` | `String` | `remember` | Dane użytkownika (robocze) | `ViewModel` lub `rememberSaveable` | **BŁĄD** – wpisany rozmiar znika po obrocie ekranu |
-| **EkranFormularza** | `createdAt` | `String` | `remember` | Dane użytkownika (robocze) | `ViewModel` lub `rememberSaveable` | **BŁĄD** – wpisana data resetuje się po obrocie ekranu |
-| **EkranFormularza** | `wybranaKategoria` | `Category` | `remember` | Dane użytkownika (robocze) | `ViewModel` lub `rememberSaveable` | **BŁĄD** – wybrana kategoria resetuje się po obrocie ekranu |
-| **EkranFormularza** | `listaRozwinieta` | `Boolean` | `remember` | Stan przejściowy UI | `remember` | Poprawnie |
-| **EkranFormularza** | `wybranyStatus` | `DocumentStatus` | `remember` | Dane użytkownika (robocze) | `ViewModel` lub `rememberSaveable` | **BŁĄD** – wybrany status resetuje się po obrocie ekranu |
-| **EkranFormularza** | `isPinned` | `Boolean` | `remember` | Dane użytkownika (robocze) | `ViewModel` lub `rememberSaveable` | **BŁĄD** – przełącznik przypięcia resetuje się po obrocie ekranu |
-| **EkranFormularza** | `bladTitle` | `Boolean` | `remember` | Stan przejściowy UI (walidacja) | `remember` (lub `ViewModel`) | Poprawnie |
-| **EkranFormularza** | `bladFileName` | `Boolean` | `remember` | Stan przejściowy UI (walidacja) | `remember` (lub `ViewModel`) | Poprawnie |
-| **EkranFormularza** | `wybranyPlik` | `String?` | `remember` | Dane użytkownika (robocze) | `ViewModel` lub `rememberSaveable` | **BŁĄD** – informacja o załączonym pliku znika po obrocie ekranu |
-| **EkranFormularza** | `sciezkaZdjecia` | `String?` | `remember` | Dane użytkownika / trwałe | `ViewModel` lub `rememberSaveable` | **BŁĄD** – ścieżka zrobionego zdjęcia znika po obrocie ekranu |
-| **EkranFormularza** | `podgladBitmapy` | `ImageBitmap?` | `remember(sciezkaZdjecia)` | Stan przejściowy UI (cache obrazu) | `remember` (pochodna `sciezkaZdjecia`) | Poprawnie |
-| **EkranSzczegolow** | `podgladBitmapy` | `ImageBitmap?` | `remember(dokument.imagePath)` | Stan przejściowy UI (cache obrazu) | `remember` (pochodna `dokument.imagePath`) | Poprawnie |
+| Ekran | Zmienna | Typ | Obecny mechanizm | Rodzaj stanu | Docelowe miejsce przechowywania | Status klasyfikacji                                                                          |
+| :--- | :--- | :--- | :--- | :--- | :--- |:---------------------------------------------------------------------------------------------|
+| **App** | `dokumenty` | `List<Dokument>` | `remember` | Dane trwałe (dane użytkownika) | Baza danych (Room / SQLDelight) + `ViewModel` | **BŁĄD** – dane użytkownika w `remember` (znikają po obrocie ekranu i zamknięciu aplikacji)  |
+| **App** | `wybranaZakladka` | `Zakladka` | `remember` | Stan interfejsu (nawigacja) | `rememberSaveable` lub `ViewModel` | **BŁĄD** – resetuje zakładkę do domyślnej po obrocie ekranu                                  |
+| **App** | `wybranyDokumentId` | `Int?` | `remember` | Stan interfejsu (nawigacja) | `rememberSaveable` lub `ViewModel` | **BŁĄD** – zamyka podgląd szczegółów po obrocie ekranu                                       |
+| **App** | `czyFormularzOtwarty` | `Boolean` | `remember` | Stan interfejsu (nawigacja) | `rememberSaveable` lub `ViewModel` | **BŁĄD** – zamyka otwarty formularz przy obrocie ekranu                                      |
+| **App** | `ustawienia` | `AppSettings` | `remember(czySystemowyCiemny)` | Dane trwałe (preferencje użytkownika) | `DataStore` / `SharedPreferences` + `ViewModel` | **BŁĄD** – ustawienia użytkownika nie są zapisywane na stałe i resetują się przy obrocie     |
+| **EkranListy** | `tekstWyszukiwania` | `String` | `rememberSaveable` | Stan interfejsu | `rememberSaveable` (lub `ViewModel`) | Poprawnie                                                                                    |
+| **EkranListy** | `wybranaKategoriaId` | `Int?` | `rememberSaveable` | Stan interfejsu | `rememberSaveable` (lub `ViewModel`) | Poprawnie                                                                                    |
+| **EkranListy** | `tylkoPrzypiete` | `Boolean` | `rememberSaveable` | Stan interfejsu | `rememberSaveable` (lub `ViewModel`) | Poprawnie                                                                                    |
+| **EkranFormularza** | `title` | `String` | `remember` | Dane użytkownika (robocze) | `ViewModel` lub `rememberSaveable` | **BŁĄD** – wpisany tytuł znika po obrocie ekranu                                             |
+| **EkranFormularza** | `fileName` | `String` | `remember` | Dane użytkownika (robocze) | `ViewModel` lub `rememberSaveable` | **BŁĄD** – wpisana nazwa pliku znika po obrocie ekranu                                       |
+| **EkranFormularza** | `mimeType` | `String` | `remember` | Dane użytkownika (robocze) | `ViewModel` lub `rememberSaveable` | **BŁĄD** – typ MIME resetuje się po obrocie ekranu                                           |
+| **EkranFormularza** | `sizeInKb` | `String` | `remember` | Dane użytkownika (robocze) | `ViewModel` lub `rememberSaveable` | **BŁĄD** – wpisany rozmiar znika po obrocie ekranu                                           |
+| **EkranFormularza** | `createdAt` | `String` | `remember` | Dane użytkownika (robocze) | `ViewModel` lub `rememberSaveable` | **BŁĄD** – wpisana data resetuje się po obrocie ekranu                                       |
+| **EkranFormularza** | `wybranaKategoria` | `Category` | `remember` | Dane użytkownika (robocze) | `ViewModel` lub `rememberSaveable` | **BŁĄD** – wybrana kategoria resetuje się po obrocie ekranu                                  |
+| **EkranFormularza** | `listaRozwinieta` | `Boolean` | `remember` | Stan przejściowy UI | `remember` | Poprawnie                                                                                    |
+| **EkranFormularza** | `wybranyStatus` | `DocumentStatus` | `remember` | Dane użytkownika (robocze) | `ViewModel` lub `rememberSaveable` | **BŁĄD** – wybrany status resetuje się po obrocie ekranu                                     |
+| **EkranFormularza** | `isPinned` | `Boolean` | `remember` | Dane użytkownika (robocze) | `ViewModel` lub `rememberSaveable` | **BŁĄD** – przełącznik przypięcia resetuje się po obrocie ekranu                             |
+| **EkranFormularza** | `bladTitle` | `Boolean` | `remember` | Stan przejściowy UI (walidacja) | `remember` (lub `ViewModel`) | Poprawnie                                                                                    |
+| **EkranFormularza** | `bladFileName` | `Boolean` | `remember` | Stan przejściowy UI (walidacja) | `remember` (lub `ViewModel`) | Poprawnie                                                                                    |
+| **EkranFormularza** | `wybranyPlik` | `String?` | `remember` | Dane użytkownika (robocze) | `ViewModel` lub `rememberSaveable` | **BŁĄD** – informacja o załączonym pliku znika po obrocie ekranu                             |
+| **EkranFormularza** | `sciezkaZdjecia` | `String?` | `remember` | Dane użytkownika / trwałe | `ViewModel` lub `rememberSaveable` | **BŁĄD** – ścieżka zrobionego zdjęcia znika po obrocie ekranu                                |
+| **EkranFormularza** | `podgladBitmapy` | `ImageBitmap?` | `remember(sciezkaZdjecia)` | Stan przejściowy UI (cache obrazu) | `remember` (pochodna `sciezkaZdjecia`) | Poprawnie                                                                                    |
+| **EkranSzczegolow** | `podgladBitmapy` | `ImageBitmap?` | `remember(dokument.imagePath)` | Stan przejściowy UI (cache obrazu) | `remember` (pochodna `dokument.imagePath`) | Poprawnie                                                                                    |
 
 ### ZACHOWANIE STANU FORMULARZA - DANE WPISANE PRZEZ UŻYTKOWNIKA PRZETRWAJĄ OBRÓT EKRANU
 
@@ -328,6 +328,53 @@ Wykorzystane w projekcie API (Wykaz Podatników VAT) nie korzysta z kluczy, hase
 * **Wyciek przez repozytorium Git** - w przypadku przesłania klucza do publicznego repozytorium może on zostać automatycznie przechwycony przez boty. Usunięcie klucza w kolejnym commicie nie naprawi sytuacji, ponieważ jest on przechowywany w historii zmian.
 * **Nadużycia i koszty** - przejęcie klucza przez osoby trzecie pozwala im na wysyłanie do API żądań w imieniu aplikacji, co może doprowadzić do wyczerpania limitów, zablokowania dostępu lub wystąpienia dodatkowych opłat.
 * **Trudna rotacja** - przeprowadzenie wymiany klucza zaszytego na stałe w aplikacji, który został skompromitowany, wymaga wydania nowej wersji programu i zaktualizowania jej przez wszystkich użytkowników.
+---
+
+## ETAP 5 - DANE TWAŁE
+
+### PROJEKT SCHEMATU DANYCH
+
+#### DIAGRAM ERD
+
+```mermaid
+erDiagram
+    KATEGORIE ||--o{ DOKUMENTY : "przypisuje (1:N)"
+    KATEGORIE {
+        int id PK
+        string nazwa
+    }
+    DOKUMENTY {
+        int id PK
+        string title
+        string fileName
+        string mimeType
+        long sizeInBytes
+        string createdAt
+        int categoryId FK
+        string status
+        int isPinned
+        string imagePath
+    }
+    PODMIOTY_VAT {
+        string nip PK
+        string nazwa
+        string statusVat
+        string regon
+        string krs
+        string adres
+        string requestId
+        string dataSprawdzenia
+    }
+```
+
+#### OPIS
+
+Tabela `KATEGORIE` zawiera atrybuty `id` (klucz główny) oraz `nazwa`, która zawiera nazwy poszczególnych kategorii dokumentów, np. finanse, tożsamość lub zdrowie.
+Tabela `DOKUMENTY` zawiera informacje definiujące dany dokument (`title`, `fileName`, `mimeType`, `sizeInBytes`, `createdAt`, `categoryId` (klucz obcy z tabeli `KATEGORIE`), `status`, `isPinned`, `imagePath`). Kluczem głównym tej tabeli jest atrybut `id`.
+W tabeli `PODMIOTY_VAT` zestawione zostały dane dotyczące danego podmiotu, które zostały zwrócone przez API Wykazu Podatników VAT (`nip`, `nazwa`, `statusVat`, `regon`, `krs`, `adres`, `requestId`, `dataSprawdzenia`). Kluczem głównym jest atrybut `nip`, ponieważ dla każdego podmiotu jest przypisany tylko i wyłącznie jeden numer NIP - jest to klucz naturalny.
+Tabela `KATEGORIE` jest połączona z tabelą `DOKUMENTY` relacją jeden do wielu przy użyciu klucza obcego `categoryId` (wskazującego na `KATEGORIE.id`) znajdującego się w tabeli `DOKUMENTY` (jedna kategoria może być przypisana do wielu dokumentów, ale jeden dokument może mieć tylko jedną kategorię).
+Typy danych zostały nadane poszczególnym atrybutom w sposób naturalny - dla tekstu `string` dla liczb `int`. Jednak warto omówić kilka przypadków/wyjątków. Dla `nip` przypisany został typ `string`, ponieważ umożliwi to uniknięcie problemów z zerami wiodącymi w numerach NIP. Atrybut `isPinned` ma typ `int`, ze względu na to, że SQLite nie ma natywnego typu BOOLEAN - Room mapuje go na zera i jedynki. Z kolei `sizeInBytes` ma typ `long`, po to aby możliwe było obsłużenie dużych plików, a dla `createdAt` przypisano typ `string` w celu umożliwienia łatwego sortowania chronologicznego dat utworzenia dokumentów.
+
 ---
 
 W projekcie wykorzystano model językowy AI - Gemini.
