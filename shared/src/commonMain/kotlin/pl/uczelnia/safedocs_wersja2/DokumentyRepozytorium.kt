@@ -16,6 +16,7 @@ interface DokumentyRepozytorium {
     suspend fun usun(id: Int)
     suspend fun zmienPrzypiecie(id: Int, czyPrzypiety: Boolean)
     suspend fun zablokujWszystkie()
+    suspend fun usunWszystkie()
     fun wyszukaj(
         fraza: String,
         kategoriaId: Int?,
@@ -85,6 +86,10 @@ class DokumentyRepozytoriumPamiec(
             lista.map { dok -> if (dok.id == dokument.id) dokument else dok }
         }
     }
+
+    override suspend fun usunWszystkie() {
+        dane.value = emptyList()
+    }
 }
 
 class DokumentyRepozytoriumRoom(
@@ -141,5 +146,9 @@ class DokumentyRepozytoriumRoom(
             staryStatus = DocumentStatus.ODBLOKOWANY.name,
             nowyStatus = DocumentStatus.ZABLOKOWANY.name
         )
+    }
+
+    override suspend fun usunWszystkie() = withContext(Dispatchers.IO){
+        dokumentDao.usunWszystkie()
     }
 }

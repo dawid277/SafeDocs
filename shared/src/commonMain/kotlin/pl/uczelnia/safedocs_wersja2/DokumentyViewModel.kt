@@ -254,6 +254,30 @@ class DokumentyViewModel(
         _filtry.value = noweFiltry
     }
 
+    fun usunWszystkieDane(domyslnyCiemnyMotyw: Boolean = false) {
+        viewModelScope.launch {
+            try {
+                repozytorium.usunWszystkie()
+                vatRepozytorium.usunWszystkie()
+                ustawieniaDataStore?.wyczysc()
+
+                // Reset stanu w pamięci aplikacji
+                ustawienia.value = AppSettings(darkMode = domyslnyCiemnyMotyw)
+                wybranyDokumentId.value = null
+                edytowanyDokument.value = null
+                czyFormularzOtwarty.value = false
+                stanVat.value = StanVat()
+                _aktualnyNip.value = ""
+                _filtry.value = StanFiltrow()
+                wybranaZakladka.value = Zakladka.DOKUMENTY
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                komunikatBledu.value = "Nie udało się usunąć wszystkich danych."
+            }
+        }
+    }
+
     @OptIn(ExperimentalCoroutinesApi::class)
     val dokumenty: StateFlow<List<Dokument>> = combine(
         _filtry.flatMapLatest { f ->

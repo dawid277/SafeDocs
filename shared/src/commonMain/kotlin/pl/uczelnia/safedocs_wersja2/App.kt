@@ -252,6 +252,7 @@ fun App(zaleznosci: Zaleznosci) {
                                 EkranUstawien(
                                     ustawienia = stan.ustawienia,
                                     onZmianaUstawien = { viewModel.zmienUstawienia(it) },
+                                    onUsunWszystkieDane = { viewModel.usunWszystkieDane(czySystemowyCiemny) },
                                     modifier = mod
                                 )
                             }

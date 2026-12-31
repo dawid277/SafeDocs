@@ -31,9 +31,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -41,8 +48,37 @@ import androidx.compose.ui.unit.dp
 fun EkranUstawien(
     ustawienia: AppSettings = AppSettings(),
     onZmianaUstawien: (AppSettings) -> Unit = {},
+    onUsunWszystkieDane: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    var czyPokazacDialog by remember { mutableStateOf(false) }
+    if (czyPokazacDialog) {
+        AlertDialog(
+            onDismissRequest = { czyPokazacDialog = false },
+            title = { Text("Usunąć wszystkie dane?") },
+            text = {
+                Text(
+                    "Operacja jest nieodwracalna. Spowoduje usunięcie wszystkich " +
+                            "dokumentów, historii sprawdzeń VAT oraz zresetowanie ustawień aplikacji."
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        czyPokazacDialog = false
+                        onUsunWszystkieDane()
+                    }
+                ) {
+                    Text("Usuń wszystko", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { czyPokazacDialog = false }) {
+                    Text("Anuluj")
+                }
+            }
+        )
+    }
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -112,6 +148,19 @@ fun EkranUstawien(
                         label = { Text(tryb.etykieta) }
                     )
                 }
+            }
+
+            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+
+            Text(
+                text = "Prywatność i dane",
+                style = MaterialTheme.typography.titleMedium
+            )
+            OutlinedButton(
+                onClick = { czyPokazacDialog = true },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Usuń wszystkie dane")
             }
         }
     }

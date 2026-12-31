@@ -26,6 +26,7 @@ enum class TrybSortowania(val etykieta: String) {
 interface Ustawienia {
     fun ustawienia(domyslnyCiemnyMotyw: Boolean): Flow<AppSettings>
     suspend fun zapisz(noweUstawienia: AppSettings)
+    suspend fun wyczysc()
 }
 
 class UstawieniaDataStore(
@@ -61,6 +62,12 @@ class UstawieniaDataStore(
             prefs[kluczBlokada] = noweUstawienia.biometricLock
             prefs[kluczJednostkaRozmiaru] = noweUstawienia.sizeUnit
             prefs[kluczSortowanie] = noweUstawienia.sortowanie.name
+        }
+    }
+
+    override suspend fun wyczysc() {
+        magazyn.edit { prefs ->
+            prefs.clear()
         }
     }
 }

@@ -412,7 +412,21 @@ W `PodmiotVatDao.zapisz` zastosowano strategię `OnConflictStrategy.REPLACE`, kt
 
 W encji `PodmiotVatEntity` dodana została kolumna `rachunkiBankowe`, dzięki czemu możliwe jest zapisanie w lokalnej bazie wszystkich danych przekazanych przez API.
 Migracja schematu została przeprowadzona w sposób automatyczny - Room samodzielnie wygenerował nowy schemat bazy danych (plik `2.json` w katalogu `shared/schemas`). Metoda ta została wybrana ze względu na to, że nie dokonano dużych zmian w schemacie bazy danych.
-Po aktualizacji wersji bazy do `2`, zbudowaniu projektu (wygenerowany został plik `2.json`) i uruchomieniu aplikacji, wcześniej zapisane dokumenty i dane z API były nadal dostępne. 
+Po aktualizacji wersji bazy do `2`, zbudowaniu projektu (wygenerowany został plik `2.json`) i uruchomieniu aplikacji, wcześniej zapisane dokumenty i dane z API były nadal dostępne.
+
+### PRYWATNOŚĆ I USUWANIE DANYCH
+
+#### KLASYFIKACJA DANYCH PRZECHOWYWANYCH PRZEZ APLIKACJĘ
+
+| Kategoria | Przykłady danych w aplikacji                                                                                                                                                                                                                                                                                                                                                                   | Uzasadnienie zbierania                                                                                                                                    |
+| :--- |:-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Dane zwykłe** | Ustawienia aplikacji w `DataStore` (`darkMode`, `compactView`, `biometricLock`, `sizeUnit`, `sortowanie`), słownik kategorii (`kategorie`), metadane techniczne dokumentów (`mimeType`, `sizeInBytes`, `createdAt`, `isPinned`, `status`), metadane zapytań VAT (`statusVat`, `requestId`, `dataSprawdzenia`)                                                                                  | Dane te są niezbędne do prawidłowego działania aplikacji, konfiguracji ustawień przez użytkownika oraz do organizacji dokumentów.                         |
+| **Dane osobowe** | Nazwy i tytuły dokumentów (`title`, `fileName`), lokalna ścieżka do zdjęcia (`imagePath`) oraz dane podmiotów gospodarczych z rejestru VAT (NIP, REGON, KRS, nazwa, adres, rachunki bankowe — w przypadku JDG są to dane osobowe przedsiębiorcy)                                                                                                                                               | Przechowywane lokalnie w celu realizacji głównej funkcji aplikacji (katalogowanie dokumentów oraz weryfikacja kontrahentów z dostępem offline).           |
+| **Dane wrażliwe** | Na obecnym etapie aplikacja nie przechowuje danych zdrowotnych, biometrycznych ani innych danych wrażliwych (planowane jest dodanie zabezpieczenia biometrycznego, dlatego w aplikacji znajduje się flaga logiczna `biometricLock`). Treść dokumentów i zdjęć dodawanych przez użytkownika może zawierać dane wrażliwe, dlatego są one przechowywane tylko i wyłącznie lokalnie na urządzeniu. | Dzięki minimalizacji zbierania danych oraz brakowi korzystania z zewnętrznego serwera aplikacji zmniejszone zostaje ryzyko naruszenia prywatności danych. |
+
+#### FUNKCJA USUNIĘCIA WSZYSTKICH DANYCH UŻYTKOWNIKA
+
+W aplikacji (w `Ustawieniach`) została zaimplementowana funkcja usunięcia wszystkich danych użytkownika (baza i ustawienia) z potwierdzeniem wykonania operacji. Po wykorzystaniu tej funkcji wszystkie dokumenty zostają usuwane łącznie z ustawieniami (jeśli zostały zmienione przez użytkownika). Dodatkowo usunięte zostają dane podmiotu VAT, które zostały wcześniej zapisane w bazie danych. Użytkownik zostaje przeniesiony na pustą zakładkę `Dokumenty`.
 ---
 
 W projekcie wykorzystano model językowy AI - Gemini.

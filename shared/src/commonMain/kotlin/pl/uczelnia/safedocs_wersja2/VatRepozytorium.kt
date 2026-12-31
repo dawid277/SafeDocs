@@ -12,6 +12,8 @@ interface VatRepozytorium {
     val wszystkiePodmioty: Flow<List<PodmiotVat>>
     fun obserwujPoNip(nip: String): Flow<PodmiotVat?>
     suspend fun odswiez(nip: String, data: String): Boolean
+
+    suspend fun usunWszystkie()
 }
 
 class VatRepozytoriumPamiec(
@@ -29,6 +31,10 @@ class VatRepozytoriumPamiec(
         val wynik = api.pobierzPodmiotPoNip(nip, data) ?: return false
         dane.update { it + (wynik.nip to wynik) }
         return true
+    }
+
+    override suspend fun usunWszystkie() {
+        dane.value = emptyMap()
     }
 }
 
@@ -49,4 +55,8 @@ class VatRepozytoriumOffline(
             dao.zapisz(wynik.naEncje(dataSprawdzenia = data))
             true
         }
+
+    override suspend fun usunWszystkie() = withContext(Dispatchers.IO) {
+        dao.usunWszystkie()
+    }
 }
