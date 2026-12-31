@@ -58,9 +58,16 @@ fun App(baza: BazaDanych) {
             dokumentDao = baza.dokumentDao()
         )
     }
+    val vatRepozytorium = remember(baza) {
+        VatRepozytoriumOffline(
+            api = VatApiKtor(),
+            dao = baza.podmiotVatDao()
+        )
+    }
     val viewModel: DokumentyViewModel = viewModel {
         DokumentyViewModel(
             repozytorium = repozytorium,
+            vatRepozytorium = vatRepozytorium,
             domyslnyCiemnyMotyw = czySystemowyCiemny
         )
     }

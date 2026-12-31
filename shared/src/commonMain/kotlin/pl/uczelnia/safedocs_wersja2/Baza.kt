@@ -63,10 +63,10 @@ interface KategoriaDao {
     @Query("SELECT * FROM kategorie ORDER BY id ASC")
     fun obserwujWszystkie(): Flow<List<KategoriaEntity>>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun wstawWszystkie(kategorie: List<KategoriaEntity>)
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun wstaw(kategoria: KategoriaEntity)
 
     @Query("DELETE FROM kategorie WHERE id = :id")
@@ -177,4 +177,26 @@ fun Dokument.naEncje(): DokumentEntity = DokumentEntity(
     status = status.name,
     isPinned = isPinned,
     imagePath = imagePath
+)
+
+fun PodmiotVatEntity.naModel(): PodmiotVat = PodmiotVat(
+    nip = nip,
+    nazwa = nazwa,
+    statusVat = statusVat,
+    regon = regon,
+    krs = krs,
+    adres = adres,
+    rachunkiBankowe = emptyList(),
+    requestId = requestId
+)
+
+fun PodmiotVat.naEncje(dataSprawdzenia: String): PodmiotVatEntity = PodmiotVatEntity(
+    nip = nip,
+    nazwa = nazwa,
+    statusVat = statusVat,
+    regon = regon,
+    krs = krs,
+    adres = adres,
+    requestId = requestId,
+    dataSprawdzenia = dataSprawdzenia
 )

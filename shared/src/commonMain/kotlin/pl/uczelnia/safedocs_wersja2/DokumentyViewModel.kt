@@ -38,7 +38,7 @@ data class StanAplikacji(
 
 class DokumentyViewModel(
     private val repozytorium: DokumentyRepozytorium = DokumentyRepozytoriumPamiec(),
-    private val vatApi: VatApi = VatApiKtor(),
+    private val vatRepozytorium: VatRepozytorium = VatRepozytoriumPamiec(),
     domyslnyCiemnyMotyw: Boolean = false
 ) : ViewModel() {
 
@@ -49,6 +49,18 @@ class DokumentyViewModel(
     private val stanVat = MutableStateFlow(StanVat())
     private val komunikatBledu = MutableStateFlow<String?>(null)
     private val edytowanyDokument = MutableStateFlow<Dokument?>(null)
+    private val _aktualnyNip = MutableStateFlow("")
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val podmiotZBazy: StateFlow<PodmiotVat?> = _aktualnyNip
+        .flatMapLatest { nip ->
+            vatRepozytorium.obserwujPoNip(nip)
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = null
+        )
 
     private val stanLokalny = combine(
         repozytorium.dokumenty,
@@ -68,10 +80,11 @@ class DokumentyViewModel(
     val stan: StateFlow<StanAplikacji> = combine(
         stanLokalny,
         stanVat,
+        podmiotZBazy,
         komunikatBledu,
         edytowanyDokument
-    ) { bazowy, vat, blad, edytowany ->
-        bazowy.copy(stanVat = vat, komunikatBledu = blad, edytowanyDokument = edytowany)
+    ) { bazowy, vat, zBazy, blad, edytowany ->
+        bazowy.copy(stanVat = vat.copy(podmiot = zBazy), komunikatBledu = blad, edytowanyDokument = edytowany)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5_000),
@@ -179,36 +192,36 @@ class DokumentyViewModel(
     }
 
     fun zmienNip(nowyNip: String) {
-        stanVat.update { it.copy(nip = nowyNip.filter { ch -> ch.isDigit() }.take(10)) }
+        val czysty = nowyNip.filter { ch -> ch.isDigit() }.take(10)
+        _aktualnyNip.value = czysty
+        stanVat.update { it.copy(nip = czysty, blad = null) }
     }
 
     fun zmienData(nowaData: String) {
         stanVat.update { it.copy(data = nowaData) }
     }
     fun sprawdzNip(nip: String, data: String) {
+        val czystyNip = nip.trim()
+        _aktualnyNip.value = czystyNip
         viewModelScope.launch {
             stanVat.update { it.copy(ladowanie = true, blad = null) }
             try {
-                val podmiot = vatApi.pobierzPodmiotPoNip(nip.trim(), data)
-                if (podmiot != null) {
-                    stanVat.update {
-                        it.copy(podmiot = podmiot, ladowanie = false, blad = null)
-                    }
-                } else {
+                val znaleziono = vatRepozytorium.odswiez(czystyNip, data)
+                if (!znaleziono) {
                     stanVat.update {
                         it.copy(
-                            podmiot = null,
                             ladowanie = false,
                             blad = "Nie znaleziono podmiotu dla podanego NIP."
                         )
                     }
+                } else {
+                    stanVat.update { it.copy(ladowanie = false, blad = null) }
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 stanVat.update {
                     it.copy(
-                        podmiot = null,
                         ladowanie = false,
                         blad = opisBledu(e)
                     )
@@ -218,6 +231,7 @@ class DokumentyViewModel(
     }
     fun wyczyscWynikVat() {
         stanVat.value = StanVat()
+        _aktualnyNip.value = ""
     }
     private val _filtry = MutableStateFlow(StanFiltrow())
 

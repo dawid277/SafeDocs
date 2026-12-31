@@ -385,6 +385,30 @@ W pliku `Baza.kt` utworzone zostały encje `KategoriaEntity`, `DokumentEntity` o
 
 Zgodnie z wcześniejszym założeniem tabela `kategorie` jest połączona z tabelą `dokumenty` relacją jeden do wielu przy użyciu klucza obcego `categoryId` wskazującego na `kategorie.id`. W przypadku próby usunięcia elementu nadrzędnego (kategorii z tabeli `kategorie`) zastosowano `ForeignKey.RESTRICT`. Jeśli do danej kategorii jest przypisany choćby jeden dokument, to nie ma możliwości jej usunięcia. Takie ustawienie chroni użytkownika — przypadkowe usunięcie kategorii nie doprowadzi do usunięcia wszystkich dokumentów, które są do niej przypisane. W sytuacji, gdy użytkownik chce usunąć daną kategorię, musi najpierw przenieść lub usunąć wszystkie dokumenty do niej należące.
 
+### APLIKACJA DZIAŁAJĄCA LOKALNIE
+
+#### REGUŁA ROZWIĄZYWANIA KONFLIKTÓW MIĘDZY DANYMI LOKALNYMI I ZDALNYMI
+W `PodmiotVatDao.zapisz` zastosowano strategię `OnConflictStrategy.REPLACE`, która polega na tym, że najnowszy wynik nadpisuje aktualny. Czyli jeżeli użytkownik wyszuka NIP danego podmiotu, który już wcześniej był w bazie danych i uzyska odpowiedź z API to nadpisuje ona wpis już istniejący w bazie.
+
+#### OGRANICZENIA
+* **Brak porównywania dat przy nadpisywaniu**
+* **Brak historii zmian danych dotyczących danego podmiotu**
+* **Utrata części danych przekazywanych przez API (brak kolumny na rachunki bankowe w `PodmiotVatEntity`)**
+* **Do bazy danych zapisywana jest data wprowadzona przez użytkownika w formularzu**
+
+#### TESTY DZIAŁANIA BEZ SIECI
+
+| Scenariusz | Oczekiwane zachowanie | Zachowanie zaobserwowane         |
+| :--- | :--- |:---------------------------------|
+| **1. Zapis dokumentu i weryfikacja VAT online** (dodanie „Test zapisu”, usunięcie innego dokumentu, sprawdzenie poprawnego NIP-u) | Dokument „Test zapisu” trafia na listę, usunięty znika, a dane podmiotu VAT zostają zapisane w bazie lokalnej (`podmioty_vat`). | Zgodne z zachowaniem oczekiwanym |
+| **2. Uruchomienie aplikacji po restarcie w trybie samolotowym** | Aplikacja uruchamia się bez zawieszenia i od razu wyświetla zapisane dokumenty (w tym „Test zapisu”); usunięty dokument nadal nie występuje na liście. | Zgodne z zachowaniem oczekiwanym          |
+| **3. Wpisanie wcześniej zapisanego NIP-u bez sieci** | Dane podmiotu pojawiają się automatycznie z lokalnej bazy Room bez konieczności połączenia z API. | Zgodne z zachowaniem oczekiwanym      |
+| **4. Odświeżenie zapisanego NIP-u bez sieci** („Sprawdź w Białej Liście”) | Pojawia się komunikat *„Brak połączenia z Internetem.”*, ale wcześniej zapisane dane firmy pozostają widoczne na ekranie. | Zgodne z zachowaniem oczekiwanym     |
+| **5. Sprawdzenie nowego (niezapisanego) NIP-u bez sieci** | Wyświetla się komunikat *„Brak połączenia z Internetem.”*, brak danych podmiotu, pozostałe funkcje aplikacji działają poprawnie. | Zgodne z zachowaniem oczekiwanym      |
+| **6. Edycja dokumentu i zmiana przypięcia bez sieci** | Zmiany zapisują się w lokalnej bazie Room i są widoczne po ponownym uruchomieniu aplikacji. | Zgodne z zachowaniem oczekiwanym     |
+| **7. Powrót do sieci i ponowne sprawdzenie NIP-u** | Po wyłączeniu trybu samolotowego komunikat błędu znika, a rekord w bazie `podmioty_vat` i widok na ekranie aktualizują się danymi z API. | Zgodne z zachowaniem oczekiwanym    |
+
+
 ---
 
 W projekcie wykorzystano model językowy AI - Gemini.

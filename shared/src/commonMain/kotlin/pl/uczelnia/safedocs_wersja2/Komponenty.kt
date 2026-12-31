@@ -317,24 +317,27 @@ fun SekcjaWeryfikacjiVat(
 
             Spacer(Modifier.height(12.dp))
 
-            when {
-                stanVat.ladowanie -> Ladowanie()
-                stanVat.blad != null -> Blad(
+            if (stanVat.ladowanie) {
+                Ladowanie()
+            }
+
+            if (stanVat.blad != null) {
+                Blad(
                     komunikat = stanVat.blad,
                     onPonow = { onSprawdzNip(stanVat.nip, stanVat.data) }
                 )
-                stanVat.podmiot != null -> {
-                    val podmiot = stanVat.podmiot
-                    Text(
-                        text = podmiot.nazwa,
-                        style = MaterialTheme.typography.titleSmall
-                    )
-                    Text("NIP: ${podmiot.nip}")
-                    Text("Status VAT: ${podmiot.statusVat}")
-                    Text("REGON: ${podmiot.regon}")
-                    podmiot.krs?.let { Text("KRS: $it") }
-                    Text("Adres: ${podmiot.adres}")
-                }
+            }
+
+            stanVat.podmiot?.let { podmiot ->
+                Text(
+                    text = podmiot.nazwa,
+                    style = MaterialTheme.typography.titleSmall
+                )
+                Text("NIP: ${podmiot.nip}")
+                Text("Status VAT: ${podmiot.statusVat}")
+                Text("REGON: ${podmiot.regon}")
+                podmiot.krs?.let { Text("KRS: $it") }
+                Text("Adres: ${podmiot.adres}")
             }
         }
     }
