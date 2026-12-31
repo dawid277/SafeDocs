@@ -67,7 +67,7 @@ kotlin {
             implementation(libs.serialization)
             implementation(libs.room.runtime)
             implementation(libs.sqlite.bundled)
-            implementation(libs.datastore.preferences)
+            api(libs.datastore.preferences.core)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

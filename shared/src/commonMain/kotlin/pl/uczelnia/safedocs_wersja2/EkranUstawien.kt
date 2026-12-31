@@ -27,6 +27,14 @@ import safedocs_wersja2.shared.generated.resources.ustawienia_blokada_biometrycz
 import safedocs_wersja2.shared.generated.resources.ustawienia_ciemny_motyw
 import safedocs_wersja2.shared.generated.resources.ustawienia_jednostka_rozmiaru
 import safedocs_wersja2.shared.generated.resources.ustawienia_widok_kompaktowy
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Text
+import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -83,6 +91,25 @@ fun EkranUstawien(
                         selected = ustawienia.sizeUnit == kod,
                         onClick = { onZmianaUstawien(ustawienia.copy(sizeUnit = kod)) },
                         label = { Text(etykieta) }
+                    )
+                }
+            }
+
+            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+
+            Text(
+                text = "Sortowanie dokumentów",
+                style = MaterialTheme.typography.titleMedium
+            )
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                TrybSortowania.entries.forEach { tryb ->
+                    FilterChip(
+                        selected = ustawienia.sortowanie == tryb,
+                        onClick = { onZmianaUstawien(ustawienia.copy(sortowanie = tryb)) },
+                        label = { Text(tryb.etykieta) }
                     )
                 }
             }

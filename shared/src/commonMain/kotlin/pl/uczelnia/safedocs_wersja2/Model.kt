@@ -22,7 +22,8 @@ data class  AppSettings (
     val compactView: Boolean = false,
     val darkMode: Boolean = false,
     val biometricLock: Boolean = true,
-    val sizeUnit: String = "KB"
+    val sizeUnit: String = "KB",
+    val sortowanie: TrybSortowania = TrybSortowania.NAJNOWSZE
 )
 
 enum class DocumentStatus {

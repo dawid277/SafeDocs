@@ -50,24 +50,28 @@ enum class Zakladka(val tytulRes: StringResource, val ikona: ImageVector) {
 }
 
 @Composable
-fun App(baza: BazaDanych) {
+fun App(zaleznosci: Zaleznosci) {
     val czySystemowyCiemny = isSystemInDarkTheme()
-    val repozytorium = remember(baza) {
+    val repozytorium = remember(zaleznosci.baza) {
         DokumentyRepozytoriumRoom(
-            kategoriaDao = baza.kategoriaDao(),
-            dokumentDao = baza.dokumentDao()
+            kategoriaDao = zaleznosci.baza.kategoriaDao(),
+            dokumentDao = zaleznosci.baza.dokumentDao()
         )
     }
-    val vatRepozytorium = remember(baza) {
+    val vatRepozytorium = remember(zaleznosci.baza) {
         VatRepozytoriumOffline(
             api = VatApiKtor(),
-            dao = baza.podmiotVatDao()
+            dao = zaleznosci.baza.podmiotVatDao()
         )
+    }
+    val ustawieniaDataStore = remember(zaleznosci.ustawienia) {
+        UstawieniaDataStore(zaleznosci.ustawienia)
     }
     val viewModel: DokumentyViewModel = viewModel {
         DokumentyViewModel(
             repozytorium = repozytorium,
             vatRepozytorium = vatRepozytorium,
+            ustawieniaDataStore = ustawieniaDataStore,
             domyslnyCiemnyMotyw = czySystemowyCiemny
         )
     }

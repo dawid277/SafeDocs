@@ -20,7 +20,7 @@ class MainActivity : ComponentActivity() {
 
         val zaleznosci = zaleznosciAndroid(applicationContext)
         setContent {
-            App(baza = zaleznosci.baza)
+            App(zaleznosci)
         }
     }
     override fun onStart() {

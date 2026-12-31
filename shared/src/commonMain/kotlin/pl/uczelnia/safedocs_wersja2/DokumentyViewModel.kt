@@ -39,10 +39,20 @@ data class StanAplikacji(
 class DokumentyViewModel(
     private val repozytorium: DokumentyRepozytorium = DokumentyRepozytoriumPamiec(),
     private val vatRepozytorium: VatRepozytorium = VatRepozytoriumPamiec(),
+    private val ustawieniaDataStore: Ustawienia? = null,
     domyslnyCiemnyMotyw: Boolean = false
 ) : ViewModel() {
 
     private val ustawienia = MutableStateFlow(AppSettings(darkMode = domyslnyCiemnyMotyw))
+    init {
+        ustawieniaDataStore?.let { ds ->
+            viewModelScope.launch {
+                ds.ustawienia(domyslnyCiemnyMotyw).collect { wczytane ->
+                    ustawienia.value = wczytane
+                }
+            }
+        }
+    }
     private val wybranaZakladka = MutableStateFlow(Zakladka.DOKUMENTY)
     private val wybranyDokumentId = MutableStateFlow<Int?>(null)
     private val czyFormularzOtwarty = MutableStateFlow(false)
@@ -116,6 +126,11 @@ class DokumentyViewModel(
 
     fun zmienUstawienia(noweUstawienia: AppSettings) {
         ustawienia.value = noweUstawienia
+        ustawieniaDataStore?.let { ds ->
+            viewModelScope.launch {
+                ds.zapisz(noweUstawienia)
+            }
+        }
     }
 
     fun dodajDokument(nowyDokument: Dokument, poZapisie: (Int) -> Unit = {}) {
@@ -240,19 +255,26 @@ class DokumentyViewModel(
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val dokumenty: StateFlow<List<Dokument>> = _filtry
-        .flatMapLatest { f ->
+    val dokumenty: StateFlow<List<Dokument>> = combine(
+        _filtry.flatMapLatest { f ->
             repozytorium.wyszukaj(
                 fraza = f.tekstWyszukiwania.trim(),
                 kategoriaId = f.wybranaKategoriaId,
                 tylkoPrzypiete = f.tylkoPrzypiete
             )
+        },
+        ustawienia
+    ) { lista, aktualneUstawienia ->
+        when (aktualneUstawienia.sortowanie) {
+            TrybSortowania.NAJNOWSZE -> lista.sortedByDescending { it.id }
+            TrybSortowania.NAJSTARSZE -> lista.sortedBy { it.id }
+            TrybSortowania.ALFABETYCZNIE -> lista.sortedBy { it.title.lowercase() }
         }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = emptyList()
-        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = emptyList()
+    )
 }
 
 internal fun opisBledu(e: Exception): String = when (e) {
