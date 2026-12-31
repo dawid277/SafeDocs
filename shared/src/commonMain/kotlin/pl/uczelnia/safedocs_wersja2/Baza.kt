@@ -16,6 +16,9 @@ import androidx.room3.Update
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
+import androidx.room3.AutoMigration
+import androidx.room3.ColumnInfo
+
 
 @Entity(tableName = "kategorie")
 data class KategoriaEntity(
@@ -56,7 +59,9 @@ data class PodmiotVatEntity(
     val krs: String?,
     val adres: String,
     val requestId: String,
-    val dataSprawdzenia: String
+    val dataSprawdzenia: String,
+    @ColumnInfo(defaultValue = "")
+    val rachunkiBankowe: String = ""
 )
 @Dao
 interface KategoriaDao {
@@ -134,8 +139,11 @@ interface PodmiotVatDao {
         DokumentEntity::class,
         PodmiotVatEntity::class
     ],
-    version = 1,
-    exportSchema = true
+    version = 2,
+    exportSchema = true,
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2)
+    ]
 )
 @ConstructedBy(BazaDanychConstructor::class)
 abstract class BazaDanych : RoomDatabase() {
@@ -186,7 +194,11 @@ fun PodmiotVatEntity.naModel(): PodmiotVat = PodmiotVat(
     regon = regon,
     krs = krs,
     adres = adres,
-    rachunkiBankowe = emptyList(),
+    rachunkiBankowe = if (rachunkiBankowe.isBlank()) {
+        emptyList()
+    } else {
+        rachunkiBankowe.split(",")
+    },
     requestId = requestId
 )
 
@@ -198,5 +210,6 @@ fun PodmiotVat.naEncje(dataSprawdzenia: String): PodmiotVatEntity = PodmiotVatEn
     krs = krs,
     adres = adres,
     requestId = requestId,
-    dataSprawdzenia = dataSprawdzenia
+    dataSprawdzenia = dataSprawdzenia,
+    rachunkiBankowe = rachunkiBankowe.joinToString(",")
 )

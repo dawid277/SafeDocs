@@ -408,7 +408,11 @@ W `PodmiotVatDao.zapisz` zastosowano strategię `OnConflictStrategy.REPLACE`, kt
 | **6. Edycja dokumentu i zmiana przypięcia bez sieci** | Zmiany zapisują się w lokalnej bazie Room i są widoczne po ponownym uruchomieniu aplikacji. | Zgodne z zachowaniem oczekiwanym     |
 | **7. Powrót do sieci i ponowne sprawdzenie NIP-u** | Po wyłączeniu trybu samolotowego komunikat błędu znika, a rekord w bazie `podmioty_vat` i widok na ekranie aktualizują się danymi z API. | Zgodne z zachowaniem oczekiwanym    |
 
+### MIGRACJA SCHEMATU
 
+W encji `PodmiotVatEntity` dodana została kolumna `rachunkiBankowe`, dzięki czemu możliwe jest zapisanie w lokalnej bazie wszystkich danych przekazanych przez API.
+Migracja schematu została przeprowadzona w sposób automatyczny - Room samodzielnie wygenerował nowy schemat bazy danych (plik `2.json` w katalogu `shared/schemas`). Metoda ta została wybrana ze względu na to, że nie dokonano dużych zmian w schemacie bazy danych.
+Po aktualizacji wersji bazy do `2`, zbudowaniu projektu (wygenerowany został plik `2.json`) i uruchomieniu aplikacji, wcześniej zapisane dokumenty i dane z API były nadal dostępne. 
 ---
 
 W projekcie wykorzystano model językowy AI - Gemini.
